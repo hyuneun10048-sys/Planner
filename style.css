@@ -719,3 +719,97 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .ts-btn:hover { background: #ececea; }
 .ts-btn.danger { color: var(--sun); }
 .ts-close { display: block; width: 100%; margin-top: 8px; height: 40px; font-weight: 700; color: var(--sub); }
+
+/* ---------- 🎯 GOALS (깔끔: 선 최소, 한 줄 요약) ---------- */
+.goals-card { padding: 14px 0 6px; }
+.goals-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.goals-fold { width: 22px; font-size: 14px; font-weight: 900; align-self: center; }
+.goals-sum { font-size: 11.5px; font-weight: 800; color: var(--sub); letter-spacing: .04em; }
+.goals-filter {
+  margin-left: auto; height: auto; padding: 0; border: 0; background: none !important; color: var(--sub) !important;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+}
+.goals-filter:hover { color: var(--ink) !important; }
+
+.goal-list { list-style: none; margin: 0; padding: 0; }
+.goal { border-top: 1px solid var(--line); }
+.goal:first-child { border-top: 0; }
+.goal-row { display: flex; align-items: center; gap: 10px; padding: 11px 2px 9px 0; }
+.g-tg { width: 22px; height: 22px; flex: none; font-size: 12px; font-weight: 900; color: var(--sub); }
+.goal.open .g-tg, .g-tg:hover { color: var(--ink); }
+.g-title {
+  flex: 1; min-width: 0; text-align: left;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.g-cnt { margin-left: 8px; font-size: 11.5px; font-weight: 800; color: var(--sub); letter-spacing: 0; }
+.goal.st-done .g-title { color: var(--faint); text-decoration: line-through; }
+.goal.st-hold .g-title { color: var(--sub); }
+.g-due { flex: none; font-size: 11.5px; font-weight: 900; color: var(--sub); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.g-due.soon { color: #e08a00; }
+.g-due.over { color: var(--sun); }
+
+/* 상태: 점 + 글자 */
+.g-st {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  min-width: 62px; justify-content: flex-end;
+  font-size: 10.5px; font-weight: 900; letter-spacing: .07em; color: var(--ink);
+}
+.g-st i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.g-st.st-doing i { background: currentColor; }
+.g-st.st-done { color: var(--faint); }
+.g-st.st-done i { background: currentColor; border-color: currentColor; }
+.g-st.st-hold { color: var(--sub); }
+.g-st.st-hold i { border-style: dashed; }
+.g-st:hover { text-decoration: underline; text-underline-offset: 3px; }
+.st-menu {
+  position: absolute; z-index: 150;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 6px 10px; background: #fff;
+  border: var(--bw) solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+.st-menu .g-st { justify-content: flex-start; height: 30px; }
+.st-chips { display: flex; gap: 16px; flex-wrap: wrap; }
+.st-chips .g-st { min-width: 0; height: 34px; padding: 0 2px; }
+.st-chips .g-st.on { box-shadow: inset 0 -2px 0 currentColor; }
+
+/* 진행률: 얇은 선 */
+.g-bar { height: 2px; background: var(--line); margin: 0 0 0 32px; }
+.g-bar b { display: block; height: 100%; background: var(--ink); }
+
+.goal-body { padding: 4px 0 12px 32px; }
+.g-memo { margin: 2px 0 8px; font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.g-memo span { color: var(--ink); font-weight: 800; margin-right: 8px; }
+.subs { list-style: none; margin: 0; padding: 0; }
+.sub { display: flex; align-items: center; gap: 10px; padding: 6px 2px 6px 0; --c: var(--ink); }
+.sub .check { width: 17px; height: 17px; border-width: 1.5px; }
+.sub .check svg { width: 9px; height: 9px; }
+.sub.done .check { background: var(--ink); }
+.sub.done .check svg { opacity: 1; }
+.sub-text { flex: 1; min-width: 0; text-align: left; font-size: 14px; font-weight: 500; word-break: break-all; }
+.sub.done .sub-text { color: var(--faint); text-decoration: line-through; }
+.sub-link {
+  flex: none; font-size: 10.5px; font-weight: 800; color: var(--sub);
+  padding: 1px 5px; border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+}
+.g-addbtn {
+  display: block; padding: 8px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--sub);
+}
+.g-addbtn:hover { color: var(--ink); }
+.g-addbtn.sub { padding: 6px 0 0; }
+.sub-add, .goal-add { padding: 4px 0 2px; }
+.sub-add input, .goal-add input {
+  width: 100%; height: 36px; padding: 0 2px;
+  border: 0; border-bottom: var(--bw) solid var(--ink); border-radius: 0; background: transparent; outline: none;
+  font-size: 14px; font-weight: 600;
+}
+.goal-add input { font-size: 15px; font-weight: 800; }
+.goal-empty { list-style: none; padding: 10px 0 4px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+
+/* 할 일 쪽 🎯 표시 / 연결 정보 */
+.todo-goal { display: block; font-size: 11px; font-weight: 700; color: var(--sub); margin-top: 1px; }
+.todo-goal .emo { width: 11px; height: 11px; vertical-align: -1px; }
+.gs-linked { margin: 0 0 8px; font-size: 13px; color: #555; }
+.text-link { margin-left: 6px; font-size: 12px; font-weight: 800; color: var(--sun); text-decoration: underline; }
+#gsSendRow .field { flex: 1; }
+

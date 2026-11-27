@@ -30,6 +30,23 @@
     </header>
 
     <!-- 월간 달력 -->
+    <!-- 🎯 목표 (노션식 토글 + 하위 태스크 + 기한 + 상태) -->
+    <section class="card goals-card" id="goalsCard">
+      <div class="goals-head">
+        <button class="goals-fold" id="goalsFold" aria-label="목표 접기/펼치기"></button>
+        <h2 class="cal-title">GOALS</h2>
+        <span class="goals-sum" id="goalsSum"></span>
+        <button class="ghost-pill goals-filter" id="goalsDoneToggle">HIDE DONE</button>
+      </div>
+      <div id="goalsBody">
+        <ul class="goal-list" id="goalList"></ul>
+        <button type="button" class="g-addbtn" id="goalAddBtn">＋ NEW GOAL</button>
+        <form class="goal-add hidden" id="goalAddForm" autocomplete="off">
+          <input name="title" placeholder="목표 입력 후 Enter (예: 토익 900점)" maxlength="80" />
+        </form>
+      </div>
+    </section>
+
     <section class="card cal-card" id="calCard">
       <div class="cal-head">
         <h2 class="cal-title" id="calTitle"></h2>
@@ -173,6 +190,42 @@
       </div>
       <button type="button" class="ts-close" id="tsClose">닫기</button>
     </div>
+  </div>
+
+  <!-- 목표 / 하위 태스크 편집 -->
+  <div class="sheet-backdrop hidden" id="goalSheet">
+    <form class="sheet" id="goalForm" autocomplete="off">
+      <div class="sheet-grip"></div>
+      <h3 class="sheet-title" id="gsTitle">GOAL</h3>
+      <label class="field-label" for="gsName">이름</label>
+      <input id="gsName" class="field" maxlength="80" />
+      <label class="field-label" for="gsDue">DUE · 기한 (~까지)</label>
+      <div class="time-row">
+        <input type="date" id="gsDue" class="field" />
+        <button type="button" class="ghost-pill" id="gsDueClear">NO DUE</button>
+      </div>
+      <div id="gsLinkWrap" class="hidden">
+        <div class="field-label">TO-DO · 할 일로 보내기</div>
+        <p class="gs-linked" id="gsLinked"></p>
+        <div class="time-row" id="gsSendRow">
+          <input type="date" id="gsSendDate" class="field" />
+          <select id="gsSendSec" class="field"></select>
+        </div>
+        <button type="button" class="link-btn" id="gsSend">이 날 할 일로 보내기</button>
+      </div>
+      <div id="gsStatusWrap">
+        <div class="field-label">STATUS</div>
+        <div class="st-chips" id="gsStatus"></div>
+        <label class="field-label" for="gsMemo">메모</label>
+        <input id="gsMemo" class="field" maxlength="120" placeholder="한 줄 메모" />
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-del" id="gsDelete">삭제</button>
+        <span class="spacer"></span>
+        <button type="button" class="sheet-cancel" id="gsCancel">취소</button>
+        <button type="submit" class="sheet-save">저장</button>
+      </div>
+    </form>
   </div>
 
   <button class="fab" id="fab" aria-label="오늘로 이동"></button>

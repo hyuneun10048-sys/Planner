@@ -127,12 +127,14 @@ function mergeStates(a, b) {
     if (list.length) todos[day] = list;
   });
   var logs = pick(a.logs, b.logs).sort(function (x, y) { return x.start - y.start; });
+  var goals = pick(a.goals, b.goals).sort(function (x, y) { return (x.o || 0) - (y.o || 0); });
   var runA = a.runningU || 0, runB = b.runningU || 0;
   return {
     v: 3,
     sections: sections,
     todos: todos,
     logs: logs,
+    goals: goals,
     running: runA >= runB ? (a.running || null) : (b.running || null),
     runningU: Math.max(runA, runB),
     orderU: Math.max(a.orderU || 0, b.orderU || 0),
