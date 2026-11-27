@@ -1980,8 +1980,7 @@ $("#goalList").addEventListener("click", (e) => {
       openGoalSheet(g.id, sid);
       return;
     case "subadd":
-      ui.subAddOpen = g.id;
-      renderGoals();
+      openGoalSheet(g.id, "new");
       return;
     case "subtoggle": {
       const x = (g.subs || []).find((y) => y.id === sid);
@@ -2029,7 +2028,7 @@ $("#goalAddForm").addEventListener("submit", (e) => {
   const g = { id: uid(), title, status: "todo", subs: [], o, u: Date.now() };
   goalsList().push(g);
   ui.goalOpen[g.id] = true; // 바로 펼쳐서 하위 태스크 입력
-  ui.subAddOpen = g.id;
+  ui.subAddOpen = null;
   saveUi();
   input.value = "";
   $("#goalAddForm").classList.add("hidden");
@@ -2103,44 +2102,37 @@ let gsGoal = null, gsSub = null, gsStatusPick = "todo";
 function openGoalSheet(gid, sid) {
   const g = goalById(gid);
   if (!g) return;
+  const isNew = sid === "new";
   gsGoal = gid; gsSub = sid || null;
-  const x = sid ? (g.subs || []).find((y) => y.id === sid) : null;
-  $("#gsTitle").textContent = x ? "SUBTASK" : "GOAL";
-  $("#gsName").value = x ? x.text : g.title;
-  $("#gsDue").value = (x ? x.due : g.due) || "";
-  $("#gsStatusWrap").classList.toggle("hidden", !!x);
-  $("#gsLinkWrap").classList.toggle("hidden", !x);
-  if (x) {
-    const day = x.todoId && todoDay(x.todoId);
-    const t = day && findTodo(x.todoId);
-    $("#gsLinked").innerHTML = t
-      ? `${emo("📅")} <b>${fromKey(day).getMonth() + 1}/${fromKey(day).getDate()}</b> · ${esc(secById(t.sectionId).name)} 할 일과 연결됨 <button type="button" class="text-link" id="gsUnlink">연결 해제</button>`
-      : "아직 할 일로 보내지 않았어요";
-    $("#gsSendDate").value = day || current;
-    const secs = state.sections.filter((y) => y.kind !== "kcal");
-    const pickSec = t ? t.sectionId : g.secId; // 연결된 할 일 → 목표의 기본 섹션 순서로 미리 고름
-    $("#gsSendSec").innerHTML = secs.map((y) => `<option value="${y.id}" ${pickSec === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
-    $("#gsSend").textContent = t ? "이 날로 옮기기" : "이 날 할 일로 보내기";
-    $("#gsUnlink")?.addEventListener("click", () => {
-      const tt = findTodo(x.todoId);
-      if (!confirm("연결을 해제할까요? (할 일은 남아요)")) return;
-      if (tt) { delete tt.goalRef; touch(tt); }
-      delete x.todoId;
-      touch(g);
-      save();
-      openGoalSheet(gid, sid);
-      renderGoals();
-      renderDay();
-    });
-  }
+  const x = sid && !isNew ? (g.subs || []).find((y) => y.id === sid) : null;
+  const subMode = isNew || !!x;
+  $("#gsTitle").textContent = isNew ? "NEW SUBTASK" : x ? "SUBTASK" : "GOAL";
+  $("#gsName").value = x ? x.text : isNew ? "" : g.title;
+  $("#gsName").placeholder = subMode ? "하위 태스크 이름" : "목표 이름";
+  $("#gsDue").value = (x ? x.due : isNew ? "" : g.due) || "";
+  $("#gsStatusWrap").classList.toggle("hidden", subMode);
+  $("#gsLinkWrap").classList.toggle("hidden", !subMode);
+  $("#gsDelete").classList.toggle("hidden", isNew);
   $("#gsMemo").value = g.memo || "";
   gsStatusPick = g.status || "todo";
   const secOpts = state.sections.filter((y) => y.kind !== "kcal");
   $("#gsSec").innerHTML = `<option value="">정하지 않음</option>` + secOpts.map((y) => `<option value="${y.id}" ${g.secId === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
+  if (subMode) {
+    const t = x && x.todoId && findTodo(x.todoId);
+    const day = t && todoDay(t.id);
+    $("#gsSendOn").checked = !!t;
+    $("#gsLinked").innerHTML = t ? `${emo(secById(t.sectionId).emoji)} ${fromKey(day).getMonth() + 1}/${fromKey(day).getDate()} 연결됨` : "";
+    $("#gsSendDate").value = day || current;
+    const pickSec = t ? t.sectionId : g.secId;
+    $("#gsSendSec").innerHTML = secOpts.map((y) => `<option value="${y.id}" ${pickSec === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
+    $("#gsSendRow").classList.toggle("hidden", !t);
+  }
   paintGsStatus();
   $("#goalSheet").classList.remove("hidden");
   requestAnimationFrame(() => $("#goalSheet").classList.add("show"));
+  if (isNew) setTimeout(() => $("#gsName").focus(), 120);
 }
+$("#gsSendOn").addEventListener("change", () => $("#gsSendRow").classList.toggle("hidden", !$("#gsSendOn").checked));
 function paintGsStatus() {
   $("#gsStatus").innerHTML = GOAL_STATUS.map((x) => `<button type="button" class="g-st chip st-${x.k} ${x.k === gsStatusPick ? "on" : ""}" data-k="${x.k}"><i></i>${x.label}</button>`).join("");
 }
@@ -2153,19 +2145,6 @@ function closeGoalSheet() {
   setTimeout(() => $("#goalSheet").classList.add("hidden"), 200);
 }
 $("#gsDueClear").onclick = () => { $("#gsDue").value = ""; };
-$("#gsSend").onclick = () => {
-  const g = goalById(gsGoal);
-  const x = g && (g.subs || []).find((y) => y.id === gsSub);
-  const day = $("#gsSendDate").value, secId = $("#gsSendSec").value;
-  if (!x || !day || !secId) return;
-  const name = $("#gsName").value.trim();
-  if (name) x.text = name;
-  sendSubToTodo(g, x, day, secId);
-  save();
-  closeGoalSheet();
-  renderGoals();
-  goTo(day);
-};
 $("#gsCancel").onclick = closeGoalSheet;
 $("#goalSheet").addEventListener("click", (e) => { if (e.target.id === "goalSheet") closeGoalSheet(); });
 $("#goalForm").addEventListener("submit", (e) => {
@@ -2175,13 +2154,32 @@ $("#goalForm").addEventListener("submit", (e) => {
   const name = $("#gsName").value.trim();
   if (!name) { $("#gsName").focus(); return; }
   const due = $("#gsDue").value || undefined;
+  let goDay = null;
   if (gsSub) {
-    const x = (g.subs || []).find((y) => y.id === gsSub);
+    let x = gsSub === "new" ? null : (g.subs || []).find((y) => y.id === gsSub);
+    if (gsSub === "new") {
+      x = { id: uid(), text: name, done: false };
+      g.subs = [...(g.subs || []), x];
+      if (g.status === "done") g.status = "doing";
+      ui.goalOpen[g.id] = true;
+      saveUi();
+    }
     if (x) {
       x.text = name;
       if (due) x.due = due; else delete x.due;
       const t = x.todoId && findTodo(x.todoId);
-      if (t && t.text !== name) { t.text = name; touch(t); renderDay(); }
+      if ($("#gsSendOn").checked) {
+        // 할 일로 보내기 (이미 연결돼 있으면 날짜·섹션만 맞춤)
+        const day = $("#gsSendDate").value || current, secId = $("#gsSendSec").value;
+        if (t && t.text !== name) { t.text = name; touch(t); }
+        if (secId) { sendSubToTodo(g, x, day, secId); if (!t || todoDay(t.id) !== day) goDay = day; }
+      } else if (t) {
+        // 체크를 끄면 연결만 해제 (할 일은 남김)
+        delete t.goalRef; touch(t);
+        delete x.todoId;
+      }
+      renderCalendar();
+      renderDay();
     }
   } else {
     g.title = name;
@@ -2195,6 +2193,7 @@ $("#goalForm").addEventListener("submit", (e) => {
   save();
   closeGoalSheet();
   renderGoals();
+  if (goDay && goDay !== current) goTo(goDay);
 });
 $("#gsDelete").onclick = () => {
   const g = goalById(gsGoal);

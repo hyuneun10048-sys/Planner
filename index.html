@@ -197,30 +197,38 @@
   <div class="sheet-backdrop hidden" id="goalSheet">
     <form class="sheet" id="goalForm" autocomplete="off">
       <div class="sheet-grip"></div>
-      <h3 class="sheet-title" id="gsTitle">GOAL</h3>
-      <label class="field-label" for="gsName">이름</label>
-      <input id="gsName" class="field" maxlength="80" />
-      <label class="field-label" for="gsDue">DUE · 기한 (~까지)</label>
-      <div class="time-row">
-        <input type="date" id="gsDue" class="field" />
-        <button type="button" class="ghost-pill" id="gsDueClear">NO DUE</button>
+      <h3 class="sheet-title gs-head" id="gsTitle">GOAL</h3>
+      <input id="gsName" class="gs-name" maxlength="80" placeholder="이름" enterkeyhint="done" />
+      <div class="gs-line">
+        <span class="gs-label">기한</span>
+        <input type="date" id="gsDue" class="gs-date" />
+        <button type="button" class="gs-x" id="gsDueClear" aria-label="기한 지우기">✕</button>
       </div>
       <div id="gsLinkWrap" class="hidden">
-        <div class="field-label">TO-DO · 할 일로 보내기</div>
-        <p class="gs-linked" id="gsLinked"></p>
-        <div class="time-row" id="gsSendRow">
-          <input type="date" id="gsSendDate" class="field" />
-          <select id="gsSendSec" class="field"></select>
+        <label class="gs-line gs-check">
+          <input type="checkbox" id="gsSendOn" />
+          <span class="gs-label">할 일로 보내기</span>
+          <span class="gs-linked" id="gsLinked"></span>
+        </label>
+        <div class="gs-line hidden" id="gsSendRow">
+          <span class="gs-label"></span>
+          <input type="date" id="gsSendDate" class="gs-date" />
+          <select id="gsSendSec" class="gs-sel"></select>
         </div>
-        <button type="button" class="link-btn" id="gsSend">이 날 할 일로 보내기</button>
       </div>
       <div id="gsStatusWrap">
-        <label class="field-label" for="gsSec">SECTION · 하위 태스크를 보낼 기본 섹션</label>
-        <select id="gsSec" class="field"></select>
-        <div class="field-label">STATUS</div>
-        <div class="st-chips" id="gsStatus"></div>
-        <label class="field-label" for="gsMemo">메모</label>
-        <input id="gsMemo" class="field" maxlength="120" placeholder="한 줄 메모" />
+        <div class="gs-line">
+          <span class="gs-label">섹션</span>
+          <select id="gsSec" class="gs-sel"></select>
+        </div>
+        <div class="gs-line">
+          <span class="gs-label">상태</span>
+          <div class="st-chips" id="gsStatus"></div>
+        </div>
+        <div class="gs-line">
+          <span class="gs-label">메모</span>
+          <input id="gsMemo" class="gs-date" maxlength="120" placeholder="한 줄 메모" />
+        </div>
       </div>
       <div class="sheet-actions">
         <button type="button" class="sheet-del" id="gsDelete">삭제</button>

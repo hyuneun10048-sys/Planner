@@ -868,3 +868,33 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .sub .check { border-color: #9a9a9a; }
 .sub.done .check { background: #b5b5b5; border-color: #b5b5b5; }
 .sub.done .sub-text { color: #bdbdbd; }
+
+/* ---------- 목표 / 하위 태스크 창 (심플) ---------- */
+#goalForm { padding-top: 18px; }
+.gs-head { font-size: 12px; font-weight: 900; letter-spacing: .08em; color: var(--sub); margin: 0 0 6px; }
+.gs-name {
+  width: 100%; height: 48px; padding: 0 2px;
+  border: 0; border-bottom: var(--bw) solid var(--ink); border-radius: 0; outline: none; background: transparent;
+  font-size: 19px; font-weight: 800; letter-spacing: -0.02em;
+}
+.gs-line { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--line); }
+.gs-label { width: 92px; flex: none; font-size: 13px; font-weight: 800; color: #555; }
+.gs-date, .gs-sel {
+  flex: 1; min-width: 0; height: 34px; padding: 0 6px;
+  border: 0; border-radius: 0; background: transparent; outline: none;
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.gs-sel { appearance: none; -webkit-appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center; padding-right: 20px; }
+.gs-x { width: 28px; height: 28px; flex: none; color: var(--sub); font-size: 13px; }
+.gs-x:hover { color: var(--ink); }
+.gs-check { cursor: pointer; }
+.gs-check input { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
+.gs-check .gs-label { width: auto; }
+.gs-linked { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--sub); }
+.gs-linked .emo { width: 13px; height: 13px; }
+#gsStatusWrap .field-label:first-child { margin-top: 14px; }
+#goalForm .sheet-actions { margin-top: 18px; }
+#goalForm .sheet-del.hidden { display: none; }
+#gsStatusWrap .st-chips { gap: 12px; flex: 1; }
+#gsStatusWrap .st-chips .g-st { height: 30px; font-size: 10.5px; }
+#gsMemo { font-weight: 600; }
