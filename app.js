@@ -1908,13 +1908,13 @@ function renderGoals() {
         <div class="goal-row">
           <button class="g-tg" data-g="toggle" aria-label="펼치기">${open ? "▾" : "▸"}</button>
           <button class="g-title" data-g="edit">${esc(g.title)}${subs.length ? `<span class="g-cnt">${nDone}/${subs.length}</span>` : ""}</button>
-          ${due ? `<span class="g-due ${due.over ? "over" : due.soon ? "soon" : ""}" title="${due.text}까지">${due.dd}</span>` : ""}
+          ${due ? `<span class="g-due ${due.over ? "over" : due.soon ? "soon" : ""}"><em>${due.text}</em>${due.dd}</span>` : ""}
           <button class="g-st st-${g.status || "todo"}" data-g="status"><i></i>${statusLabel(g.status)}</button>
         </div>
         ${subs.length && g.status !== "done" ? `<div class="g-bar"><b style="width:${pct}%"></b></div>` : ""}
         ${open ? `
         <div class="goal-body">
-          ${g.memo || g.due ? `<p class="g-memo">${g.due ? `<span>${due.text}까지</span>` : ""}${g.memo ? esc(g.memo) : ""}</p>` : ""}
+          ${g.memo ? `<p class="g-memo">${esc(g.memo)}</p>` : ""}
           <ul class="subs">
             ${subs.map((x) => {
               const sd = dueText(x.due, x.done);
@@ -1924,7 +1924,7 @@ function renderGoals() {
                 <button class="check" data-g="subtoggle" aria-label="완료">${CHECK_SVG}</button>
                 <button class="sub-text" data-g="subedit">${esc(x.text)}</button>
                 ${linkDay ? `<span class="sub-link" title="할 일에 연결됨">${fromKey(linkDay).getMonth() + 1}/${fromKey(linkDay).getDate()}</span>` : ""}
-                ${sd ? `<span class="g-due ${sd.over ? "over" : sd.soon ? "soon" : ""}" title="${sd.text}까지">${sd.dd}</span>` : ""}
+                ${sd ? `<span class="g-due ${sd.over ? "over" : sd.soon ? "soon" : ""}"><em>${sd.text}</em>${sd.dd}</span>` : ""}
               </li>`;
             }).join("")}
           </ul>

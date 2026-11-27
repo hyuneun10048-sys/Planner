@@ -813,3 +813,5 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .text-link { margin-left: 6px; font-size: 12px; font-weight: 800; color: var(--sun); text-decoration: underline; }
 #gsSendRow .field { flex: 1; }
 
+.g-due em { font-style: normal; font-weight: 700; color: var(--sub); margin-right: 5px; letter-spacing: 0; }
+.g-due.over em { color: var(--sun); }
