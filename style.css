@@ -851,3 +851,7 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .sub .g-due.tag.over { color: var(--sun); background: #ffecec; }
 .sub-link { border: 0; background: #f7f7f6; padding: 0 6px; font-size: 10px; color: var(--sub); }
 .sub-link::before { content: "📅"; filter: grayscale(1); margin-right: 3px; font-size: 9px; }
+.g-sec { margin-right: 6px; }
+.g-sec .emo { width: 16px; height: 16px; vertical-align: -2px; }
+.sub-link::before { content: none; }
+.sub-link .emo { width: 11px; height: 11px; margin-right: 3px; }

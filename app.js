@@ -1909,7 +1909,7 @@ function renderGoals() {
       <li class="goal st-${g.status || "todo"} ${open ? "open" : ""}" data-id="${g.id}">
         <div class="goal-row">
           <button class="g-tg" data-g="toggle" aria-label="펼치기">${open ? "▾" : "▸"}</button>
-          <button class="g-title" data-g="edit">${esc(g.title)}${subs.length ? `<span class="g-cnt">${nDone}/${subs.length}</span>` : ""}</button>
+          <button class="g-title" data-g="edit">${g.secId && state.sections.some((y) => y.id === g.secId) ? `<span class="g-sec">${emo(secById(g.secId).emoji)}</span>` : ""}${esc(g.title)}${subs.length ? `<span class="g-cnt">${nDone}/${subs.length}</span>` : ""}</button>
           ${due ? `<span class="g-due tag ${due.over ? "over" : due.soon ? "soon" : ""}">${due.text}<i>·</i>${due.dd}</span>` : ""}
           <button class="g-st st-${g.status || "todo"}" data-g="status"><i></i>${statusLabel(g.status)}</button>
         </div>
@@ -1925,7 +1925,7 @@ function renderGoals() {
               <li class="sub ${x.done ? "done" : ""}" data-sub="${x.id}">
                 <button class="check" data-g="subtoggle" aria-label="완료">${CHECK_SVG}</button>
                 <button class="sub-text" data-g="subedit">${esc(x.text)}</button>
-                ${linkDay ? `<span class="sub-link" title="할 일에 연결됨">${fromKey(linkDay).getMonth() + 1}/${fromKey(linkDay).getDate()}</span>` : ""}
+                ${linkDay ? `<span class="sub-link" title="${esc(secById(findTodo(x.todoId).sectionId).name)} 할 일과 연결됨">${emo(secById(findTodo(x.todoId).sectionId).emoji)}${fromKey(linkDay).getMonth() + 1}/${fromKey(linkDay).getDate()}</span>` : ""}
                 ${sd ? `<span class="g-due tag ${sd.over ? "over" : sd.soon ? "soon" : ""}">${sd.text}<i>·</i>${sd.dd}</span>` : ""}
               </li>`;
             }).join("")}
@@ -2124,7 +2124,8 @@ function openGoalSheet(gid, sid) {
       : "아직 할 일로 보내지 않았어요";
     $("#gsSendDate").value = day || current;
     const secs = state.sections.filter((y) => y.kind !== "kcal");
-    $("#gsSendSec").innerHTML = secs.map((y) => `<option value="${y.id}" ${t && t.sectionId === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
+    const pickSec = t ? t.sectionId : g.secId; // 연결된 할 일 → 목표의 기본 섹션 순서로 미리 고름
+    $("#gsSendSec").innerHTML = secs.map((y) => `<option value="${y.id}" ${pickSec === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
     $("#gsSend").textContent = t ? "이 날로 옮기기" : "이 날 할 일로 보내기";
     $("#gsUnlink")?.addEventListener("click", () => {
       const tt = findTodo(x.todoId);
@@ -2140,6 +2141,8 @@ function openGoalSheet(gid, sid) {
   }
   $("#gsMemo").value = g.memo || "";
   gsStatusPick = g.status || "todo";
+  const secOpts = state.sections.filter((y) => y.kind !== "kcal");
+  $("#gsSec").innerHTML = `<option value="">정하지 않음</option>` + secOpts.map((y) => `<option value="${y.id}" ${g.secId === y.id ? "selected" : ""}>${esc(y.name)}</option>`).join("");
   paintGsStatus();
   $("#goalSheet").classList.remove("hidden");
   requestAnimationFrame(() => $("#goalSheet").classList.add("show"));
@@ -2190,6 +2193,7 @@ $("#goalForm").addEventListener("submit", (e) => {
     g.title = name;
     if (due) g.due = due; else delete g.due;
     g.status = gsStatusPick;
+    if ($("#gsSec").value) g.secId = $("#gsSec").value; else delete g.secId;
     const memo = $("#gsMemo").value.trim();
     if (memo) g.memo = memo; else delete g.memo;
   }
