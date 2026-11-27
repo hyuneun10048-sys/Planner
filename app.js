@@ -2128,6 +2128,7 @@ function openGoalSheet(gid, sid) {
     $("#gsSendRow").classList.toggle("hidden", !t);
   }
   paintGsStatus();
+  if (typeof refreshPickers === "function") refreshPickers($("#goalForm"));
   $("#goalSheet").classList.remove("hidden");
   requestAnimationFrame(() => $("#goalSheet").classList.add("show"));
   if (isNew) setTimeout(() => $("#gsName").focus(), 120);
@@ -2141,10 +2142,11 @@ $("#gsStatus").addEventListener("click", (e) => {
   if (b) { gsStatusPick = b.dataset.k; paintGsStatus(); }
 });
 function closeGoalSheet() {
+  if (typeof closePick === "function") closePick();
   $("#goalSheet").classList.remove("show");
   setTimeout(() => $("#goalSheet").classList.add("hidden"), 200);
 }
-$("#gsDueClear").onclick = () => { $("#gsDue").value = ""; };
+$("#gsDueClear").onclick = () => { $("#gsDue").value = ""; refreshPickers($("#goalForm")); };
 $("#gsCancel").onclick = closeGoalSheet;
 $("#goalSheet").addEventListener("click", (e) => { if (e.target.id === "goalSheet") closeGoalSheet(); });
 $("#goalForm").addEventListener("submit", (e) => {
@@ -2219,6 +2221,140 @@ $("#gsDelete").onclick = () => {
   closeGoalSheet();
   renderGoals();
 };
+
+/* ===========================================================
+   사이트 디자인 날짜 선택 / 선택 목록 (브라우저 기본 창 대신)
+   - 원래 <input type="date"> / <select> 는 숨겨서 값 보관용으로만 쓰고, 옆에 버튼을 붙임
+   =========================================================== */
+const WD_EN = ["S", "M", "T", "W", "T", "F", "S"];
+const WD_KO = ["일", "월", "화", "수", "목", "금", "토"];
+let pickPop = null;
+function closePick() {
+  if (pickPop) { pickPop.remove(); pickPop = null; }
+  document.removeEventListener("pointerdown", pickOutside, true);
+}
+function pickOutside(e) {
+  if (pickPop && !pickPop.contains(e.target) && !e.target.closest(".pk-btn")) closePick();
+}
+function placePop(pop, anchor) {
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let top = r.bottom + 6;
+  if (top + h > vh - 8 && r.top - h - 6 > 8) top = r.top - h - 6; // 아래 공간이 없으면 위로
+  const left = Math.max(8, Math.min(r.left, vw - w - 8));
+  pop.style.top = `${top + window.scrollY}px`;
+  pop.style.left = `${left + window.scrollX}px`;
+  pickPop = pop;
+  setTimeout(() => document.addEventListener("pointerdown", pickOutside, true), 0);
+}
+
+/** 날짜 칸 꾸미기 */
+function attachDate(input, { placeholder = "날짜 선택", clearable = false } = {}) {
+  input.classList.add("pk-native");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pk-btn pk-date";
+  input.after(btn);
+  const label = () => {
+    const v = input.value;
+    if (!v) { btn.innerHTML = `<span class="pk-ph">${placeholder}</span>`; return; }
+    const d = fromKey(v);
+    btn.innerHTML = `${d.getFullYear() !== fromKey(todayKey()).getFullYear() ? `${d.getFullYear()}. ` : ""}${d.getMonth() + 1}/${d.getDate()} <small>${WD_KO[d.getDay()]}</small>`;
+  };
+  input._pkRefresh = label;
+  label();
+  const set = (v) => { input.value = v; label(); input.dispatchEvent(new Event("change", { bubbles: true })); closePick(); };
+  btn.addEventListener("click", () => {
+    if (pickPop && pickPop._for === input) { closePick(); return; }
+    closePick();
+    let view = fromKey(input.value || current); view.setDate(1);
+    const pop = document.createElement("div");
+    pop.className = "pk-pop pk-cal";
+    pop._for = input;
+    const paint = () => {
+      const y = view.getFullYear(), m = view.getMonth();
+      const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+      const tk = todayKey();
+      let cells = WD_EN.map((w, i) => `<span class="pk-wd ${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</span>`).join("");
+      for (let i = 0; i < first; i++) cells += `<span></span>`;
+      for (let d = 1; d <= days; d++) {
+        const k = dateKey(new Date(y, m, d)), dow = (first + d - 1) % 7;
+        cells += `<button type="button" class="pk-day ${dow === 0 ? "sun" : dow === 6 ? "sat" : ""} ${k === tk ? "today" : ""} ${k === input.value ? "on" : ""}" data-k="${k}">${d}</button>`;
+      }
+      const add = (n) => { const d = fromKey(tk); d.setDate(d.getDate() + n); return dateKey(d); };
+      pop.innerHTML = `
+        <div class="pk-head">
+          <button type="button" class="pk-nav" data-nav="-1">‹</button>
+          <b>${["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][m]} ${y}</b>
+          <button type="button" class="pk-nav" data-nav="1">›</button>
+        </div>
+        <div class="pk-grid">${cells}</div>
+        <div class="pk-quick">
+          <button type="button" data-k="${tk}">오늘</button>
+          <button type="button" data-k="${add(1)}">내일</button>
+          <button type="button" data-k="${add(7)}">다음 주</button>
+          ${clearable ? `<button type="button" class="pk-clear" data-k="">지우기</button>` : ""}
+        </div>`;
+    };
+    paint();
+    pop.addEventListener("click", (e) => {
+      const nav = e.target.closest("[data-nav]");
+      if (nav) { view.setMonth(view.getMonth() + Number(nav.dataset.nav)); paint(); return; }
+      const b = e.target.closest("[data-k]");
+      if (b) set(b.dataset.k);
+    });
+    placePop(pop, btn);
+  });
+}
+
+/** 선택 목록 꾸미기 (섹션이면 이모지·색 막대 표시) */
+function attachSelect(select, { sections = false } = {}) {
+  select.classList.add("pk-native");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pk-btn pk-select";
+  select.after(btn);
+  const item = (opt) => {
+    const sec = sections && opt.value ? state.sections.find((x) => x.id === opt.value) : null;
+    return sec ? `<i class="pk-bar" style="--c:${sec.color}"></i>${emo(sec.emoji)}<span>${esc(opt.text)}</span>` : `<span class="${opt.value ? "" : "pk-ph"}">${esc(opt.text)}</span>`;
+  };
+  const label = () => {
+    const opt = select.options[select.selectedIndex];
+    btn.innerHTML = (opt ? item(opt) : `<span class="pk-ph">선택</span>`) + `<em class="pk-chev"></em>`;
+  };
+  select._pkRefresh = label;
+  label();
+  btn.addEventListener("click", () => {
+    if (pickPop && pickPop._for === select) { closePick(); return; }
+    closePick();
+    const pop = document.createElement("div");
+    pop.className = "pk-pop pk-list";
+    pop._for = select;
+    pop.style.minWidth = `${btn.offsetWidth}px`;
+    pop.innerHTML = [...select.options].map((o, i) => `<button type="button" class="pk-opt ${i === select.selectedIndex ? "on" : ""}" data-i="${i}">${item(o)}<b class="pk-tick">✓</b></button>`).join("");
+    pop.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-i]");
+      if (!b) return;
+      select.selectedIndex = Number(b.dataset.i);
+      label();
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      closePick();
+    });
+    placePop(pop, btn);
+  });
+}
+/** 값을 코드로 바꾼 뒤 버튼 글자 맞추기 */
+function refreshPickers(root = document) {
+  root.querySelectorAll(".pk-native").forEach((el) => el._pkRefresh && el._pkRefresh());
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePick(); });
+
+attachDate($("#gsDue"), { placeholder: "기한 없음", clearable: true });
+attachDate($("#gsSendDate"));
+attachSelect($("#gsSec"), { sections: true });
+attachSelect($("#gsSendSec"), { sections: true });
 
 /* ===========================================================
    시작 & 실시간 갱신

@@ -898,3 +898,58 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 #gsStatusWrap .st-chips { gap: 12px; flex: 1; }
 #gsStatusWrap .st-chips .g-st { height: 30px; font-size: 10.5px; }
 #gsMemo { font-weight: 600; }
+
+/* ---------- 사이트 디자인 날짜 선택 / 선택 목록 ---------- */
+.pk-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0; pointer-events: none; }
+.pk-btn {
+  flex: 1; min-width: 0; height: 34px; padding: 0 6px;
+  display: flex; align-items: center; gap: 7px;
+  text-align: left; font-size: 14px; font-weight: 800; color: var(--ink);
+}
+.pk-btn:hover { background: var(--soft); }
+.pk-btn small { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.pk-ph { color: var(--faint); font-weight: 700; }
+.pk-chev {
+  margin-left: auto; width: 8px; height: 8px; flex: none;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: translateY(-2px) rotate(45deg);
+}
+.pk-bar { width: 4px; height: 14px; background: var(--c); flex: none; }
+.pk-btn .emo, .pk-opt .emo { width: 16px; height: 16px; }
+#gsDueClear { display: none; } /* 날짜 창의 '지우기'로 대신 */
+
+.pk-pop {
+  position: absolute; z-index: 300;
+  background: #fff;
+  border: var(--bw) solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+/* 미니 달력 */
+.pk-cal { width: 268px; padding: 10px 10px 8px; }
+.pk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pk-head b { font-size: 14px; font-weight: 900; letter-spacing: .02em; }
+.pk-nav { width: 30px; height: 30px; border: var(--bw) solid var(--ink); font-size: 16px; font-weight: 900; line-height: 1; }
+.pk-nav:hover { background: var(--ink); color: #fff; }
+.pk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.pk-wd { font-size: 10.5px; font-weight: 900; padding: 4px 0; }
+.pk-wd.sun, .pk-day.sun { color: var(--sun); }
+.pk-wd.sat, .pk-day.sat { color: var(--sat); }
+.pk-day { height: 32px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pk-day:hover { background: var(--soft); }
+.pk-day.today { box-shadow: inset 0 -2px 0 var(--ink); }
+.pk-day.on { background: var(--ink); color: #fff; box-shadow: none; }
+.pk-quick { display: flex; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pk-quick button { flex: 1; height: 30px; font-size: 12px; font-weight: 800; background: var(--soft); }
+.pk-quick button:hover { background: var(--ink); color: #fff; }
+.pk-quick .pk-clear { color: var(--sun); background: #fff; border: 1px solid var(--line); }
+/* 선택 목록 */
+.pk-list { padding: 4px; max-height: 280px; overflow-y: auto; }
+.pk-opt {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  height: 38px; padding: 0 10px; text-align: left;
+  font-size: 14px; font-weight: 700;
+}
+.pk-opt:hover { background: var(--soft); }
+.pk-opt.on { font-weight: 900; }
+.pk-tick { margin-left: auto; padding-left: 14px; font-size: 13px; visibility: hidden; }
+.pk-opt.on .pk-tick { visibility: visible; }
