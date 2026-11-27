@@ -1902,7 +1902,6 @@ function renderGoals() {
     const nDone = subs.filter((x) => x.done).length;
     const due = dueText(g.due, g.status === "done");
     const open = !!ui.goalOpen[g.id];
-    const pct = subs.length ? (nDone / subs.length) * 100 : 0;
     return `
       <li class="goal st-${g.status || "todo"} ${open ? "open" : ""}" data-id="${g.id}">
         <div class="goal-row">
@@ -1911,7 +1910,6 @@ function renderGoals() {
           ${due ? `<span class="g-due tag ${due.over ? "over" : due.soon ? "soon" : ""}">${due.text}<i>·</i>${due.dd}</span>` : ""}
           <button class="g-st st-${g.status || "todo"}" data-g="status"><i></i>${statusLabel(g.status)}</button>
         </div>
-        ${subs.length && g.status !== "done" ? `<div class="g-bar"><b style="width:${pct}%"></b></div>` : ""}
         ${open ? `
         <div class="goal-body">
           ${g.memo ? `<p class="g-memo">${esc(g.memo)}</p>` : ""}
