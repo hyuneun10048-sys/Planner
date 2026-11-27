@@ -1891,7 +1891,9 @@ function renderGoals() {
   const hideDone = !!ui.goalsHideDone;
   $("#goalsFold").innerHTML = ui.goalsFolded ? "▸" : "▾";
   $("#goalsBody").classList.toggle("hidden", !!ui.goalsFolded);
-  $("#goalsDoneToggle").textContent = hideDone ? "SHOW DONE" : "HIDE DONE";
+  $("#goalsDoneToggle").innerHTML = `<span class="box">${hideDone ? "✓" : ""}</span>HIDE DONE`;
+  $("#goalsDoneToggle").classList.toggle("on", hideDone);
+  $("#goalsDoneToggle").setAttribute("aria-pressed", String(hideDone));
   const doing = goals.filter((g) => g.status === "doing").length;
   const done = goals.filter((g) => g.status === "done").length;
   $("#goalsSum").textContent = goals.length ? `${doing} DOING · ${done} DONE` : "";
@@ -1908,7 +1910,7 @@ function renderGoals() {
         <div class="goal-row">
           <button class="g-tg" data-g="toggle" aria-label="펼치기">${open ? "▾" : "▸"}</button>
           <button class="g-title" data-g="edit">${esc(g.title)}${subs.length ? `<span class="g-cnt">${nDone}/${subs.length}</span>` : ""}</button>
-          ${due ? `<span class="g-due ${due.over ? "over" : due.soon ? "soon" : ""}"><em>${due.text}</em>${due.dd}</span>` : ""}
+          ${due ? `<span class="g-due tag ${due.over ? "over" : due.soon ? "soon" : ""}">${due.text}<i>·</i>${due.dd}</span>` : ""}
           <button class="g-st st-${g.status || "todo"}" data-g="status"><i></i>${statusLabel(g.status)}</button>
         </div>
         ${subs.length && g.status !== "done" ? `<div class="g-bar"><b style="width:${pct}%"></b></div>` : ""}
@@ -1924,13 +1926,13 @@ function renderGoals() {
                 <button class="check" data-g="subtoggle" aria-label="완료">${CHECK_SVG}</button>
                 <button class="sub-text" data-g="subedit">${esc(x.text)}</button>
                 ${linkDay ? `<span class="sub-link" title="할 일에 연결됨">${fromKey(linkDay).getMonth() + 1}/${fromKey(linkDay).getDate()}</span>` : ""}
-                ${sd ? `<span class="g-due ${sd.over ? "over" : sd.soon ? "soon" : ""}"><em>${sd.text}</em>${sd.dd}</span>` : ""}
+                ${sd ? `<span class="g-due tag ${sd.over ? "over" : sd.soon ? "soon" : ""}">${sd.text}<i>·</i>${sd.dd}</span>` : ""}
               </li>`;
             }).join("")}
           </ul>
           ${ui.subAddOpen === g.id
             ? `<form class="sub-add" autocomplete="off"><input name="text" placeholder="하위 태스크 입력 후 Enter" maxlength="80" /></form>`
-            : `<button class="g-addbtn sub" data-g="subadd">＋ 하위 태스크</button>`}
+            : `<button class="g-addbtn subadd" data-g="subadd">＋ 하위 태스크</button>`}
         </div>` : ""}
       </li>`;
   }).join("") : `<li class="goal-empty">${goals.length ? "ALL DONE" : "아직 목표가 없어요"}</li>`;
@@ -2035,20 +2037,22 @@ $("#goalAddForm").addEventListener("submit", (e) => {
   saveUi();
   input.value = "";
   $("#goalAddForm").classList.add("hidden");
-  $("#goalAddBtn").classList.remove("hidden");
+  $("#goalAddBtn").classList.remove("on");
   save();
   renderGoals();
 });
 $("#goalAddBtn").onclick = () => {
-  $("#goalAddBtn").classList.add("hidden");
-  $("#goalAddForm").classList.remove("hidden");
-  $("#goalAddForm input").focus();
+  const open = $("#goalAddForm").classList.contains("hidden");
+  if (ui.goalsFolded && open) { ui.goalsFolded = false; saveUi(); renderGoals(); }
+  $("#goalAddForm").classList.toggle("hidden", !open);
+  $("#goalAddBtn").classList.toggle("on", open);
+  if (open) $("#goalAddForm input").focus();
 };
 $("#goalAddForm input").addEventListener("blur", () => {
   setTimeout(() => {
-    if ($("#goalAddForm input").value.trim()) return;
+    if ($("#goalAddForm input").value.trim() || document.activeElement === $("#goalAddBtn")) return;
     $("#goalAddForm").classList.add("hidden");
-    $("#goalAddBtn").classList.remove("hidden");
+    $("#goalAddBtn").classList.remove("on");
   }, 150);
 });
 $("#goalList").addEventListener("focusout", (e) => {

@@ -796,7 +796,7 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
   display: block; padding: 8px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--sub);
 }
 .g-addbtn:hover { color: var(--ink); }
-.g-addbtn.sub { padding: 6px 0 0; }
+.g-addbtn.subadd { padding: 6px 0 0; }
 .sub-add, .goal-add { padding: 4px 0 2px; }
 .sub-add input, .goal-add input {
   width: 100%; height: 36px; padding: 0 2px;
@@ -815,3 +815,39 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 
 .g-due em { font-style: normal; font-weight: 700; color: var(--sub); margin-right: 5px; letter-spacing: 0; }
 .g-due.over em { color: var(--sun); }
+
+/* GOALS 헤더 버튼 / 회색 하위 태스크 */
+.goals-head { align-items: center; }
+.goals-actions { margin-left: auto; display: flex; gap: 6px; }
+.goals-btn { height: 30px; padding: 0 10px; font-size: 11.5px; font-weight: 900; letter-spacing: .04em; display: inline-flex; align-items: center; gap: 6px; }
+.goals-btn .box { width: 12px; height: 12px; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 9px; line-height: 1; }
+#goalsDoneToggle.on .box { background: #fff; color: var(--ink); border-color: #fff; }
+.goal-add { padding: 6px 0 8px; }
+@media (max-width: 520px) {
+  .goals-sum { display: none; }
+  .goals-btn { height: 28px; padding: 0 8px; font-size: 10.5px; }
+}
+.sub-text { color: var(--sub); font-size: 13.5px; }
+.sub .check { border-color: var(--faint); }
+.sub.done .check { background: var(--faint); border-color: var(--faint); }
+.sub.done .sub-text { color: #d4d4d4; }
+.g-addbtn.subadd { color: var(--faint); }
+
+/* 날짜·디데이 태그 */
+.g-due.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 7px;
+  background: var(--soft); color: #555;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+}
+.g-due.tag i { font-style: normal; color: var(--faint); }
+.g-due.tag.soon { color: #c77700; background: #fff4e0; }
+.g-due.tag.over { color: var(--sun); background: #ffecec; }
+.sub .g-due.tag { height: 18px; font-size: 10px; background: #f7f7f6; color: var(--sub); }
+.sub-link { height: 18px; display: inline-flex; align-items: center; }
+/* 🎯 무채색 */
+.todo-goal .emo { filter: grayscale(1); opacity: .75; }
+.sub .g-due.tag.soon { color: #c77700; background: #fff4e0; }
+.sub .g-due.tag.over { color: var(--sun); background: #ffecec; }
+.sub-link { border: 0; background: #f7f7f6; padding: 0 6px; font-size: 10px; color: var(--sub); }
+.sub-link::before { content: "📅"; filter: grayscale(1); margin-right: 3px; font-size: 9px; }

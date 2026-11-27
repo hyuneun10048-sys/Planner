@@ -36,14 +36,16 @@
         <button class="goals-fold" id="goalsFold" aria-label="목표 접기/펼치기"></button>
         <h2 class="cal-title">GOALS</h2>
         <span class="goals-sum" id="goalsSum"></span>
-        <button class="ghost-pill goals-filter" id="goalsDoneToggle">HIDE DONE</button>
+        <span class="goals-actions">
+          <button class="ghost-pill goals-btn" id="goalsDoneToggle" aria-pressed="false"></button>
+          <button class="ghost-pill goals-btn" id="goalAddBtn">＋ NEW GOAL</button>
+        </span>
       </div>
       <div id="goalsBody">
-        <ul class="goal-list" id="goalList"></ul>
-        <button type="button" class="g-addbtn" id="goalAddBtn">＋ NEW GOAL</button>
         <form class="goal-add hidden" id="goalAddForm" autocomplete="off">
-          <input name="title" placeholder="목표 입력 후 Enter (예: 토익 900점)" maxlength="80" />
+          <input name="title" placeholder="새 목표 입력 후 Enter (예: 토익 900점)" maxlength="80" />
         </form>
+        <ul class="goal-list" id="goalList"></ul>
       </div>
     </section>
 
