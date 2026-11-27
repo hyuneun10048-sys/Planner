@@ -863,3 +863,8 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .goal-body { padding-bottom: 8px; }
 /* GOALS 제목 줄 간격을 달력(NOV 2026)과 똑같이 */
 .goals-head { min-height: 36px; margin-bottom: 8px; }
+/* 하위 태스크 조금 더 진하게 */
+.sub-text { color: #555; }
+.sub .check { border-color: #9a9a9a; }
+.sub.done .check { background: #b5b5b5; border-color: #b5b5b5; }
+.sub.done .sub-text { color: #bdbdbd; }
