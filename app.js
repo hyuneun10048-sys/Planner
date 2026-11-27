@@ -1889,8 +1889,6 @@ function renderGoals() {
   if (!card) return;
   const goals = goalsList();
   const hideDone = !!ui.goalsHideDone;
-  $("#goalsFold").innerHTML = ui.goalsFolded ? "▸" : "▾";
-  $("#goalsBody").classList.toggle("hidden", !!ui.goalsFolded);
   $("#goalsDoneToggle").innerHTML = `<span class="box">${hideDone ? "✓" : ""}</span>HIDE DONE`;
   $("#goalsDoneToggle").classList.toggle("on", hideDone);
   $("#goalsDoneToggle").setAttribute("aria-pressed", String(hideDone));
@@ -2043,7 +2041,6 @@ $("#goalAddForm").addEventListener("submit", (e) => {
 });
 $("#goalAddBtn").onclick = () => {
   const open = $("#goalAddForm").classList.contains("hidden");
-  if (ui.goalsFolded && open) { ui.goalsFolded = false; saveUi(); renderGoals(); }
   $("#goalAddForm").classList.toggle("hidden", !open);
   $("#goalAddBtn").classList.toggle("on", open);
   if (open) $("#goalAddForm input").focus();
@@ -2063,7 +2060,6 @@ $("#goalList").addEventListener("focusout", (e) => {
     renderGoals();
   }, 150);
 });
-$("#goalsFold").onclick = () => { ui.goalsFolded = !ui.goalsFolded; saveUi(); renderGoals(); };
 $("#goalsDoneToggle").onclick = () => { ui.goalsHideDone = !ui.goalsHideDone; saveUi(); renderGoals(); };
 
 /* 🎯 하위 태스크 ↔ 할 일 연결 */

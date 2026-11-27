@@ -30,10 +30,20 @@
     </header>
 
     <!-- 월간 달력 -->
+    <section class="card cal-card" id="calCard">
+      <div class="cal-head">
+        <h2 class="cal-title" id="calTitle"></h2>
+        <div class="cal-nav">
+          <button class="round-btn" id="prevMonth" aria-label="이전 달">‹</button>
+          <button class="round-btn" id="nextMonth" aria-label="다음 달">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </section>
+
     <!-- 🎯 목표 (노션식 토글 + 하위 태스크 + 기한 + 상태) -->
     <section class="card goals-card" id="goalsCard">
       <div class="goals-head">
-        <button class="goals-fold" id="goalsFold" aria-label="목표 접기/펼치기"></button>
         <h2 class="cal-title">GOALS</h2>
         <span class="goals-sum" id="goalsSum"></span>
         <span class="goals-actions">
@@ -47,17 +57,6 @@
         </form>
         <ul class="goal-list" id="goalList"></ul>
       </div>
-    </section>
-
-    <section class="card cal-card" id="calCard">
-      <div class="cal-head">
-        <h2 class="cal-title" id="calTitle"></h2>
-        <div class="cal-nav">
-          <button class="round-btn" id="prevMonth" aria-label="이전 달">‹</button>
-          <button class="round-btn" id="nextMonth" aria-label="다음 달">›</button>
-        </div>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
     </section>
 
     <!-- 하루 카드 -->
