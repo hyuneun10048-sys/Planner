@@ -953,3 +953,12 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .pk-opt.on { font-weight: 900; }
 .pk-tick { margin-left: auto; padding-left: 14px; font-size: 13px; visibility: hidden; }
 .pk-opt.on .pk-tick { visibility: visible; }
+
+/* =====================================================================
+   기존 디자인 그대로 + 덜어내기
+   ===================================================================== */
+.fab, .hint, #calToggle { display: none !important; }
+/* 섹션 구분은 얇은 선으로 (큰 영역 구분선만 굵게 유지) */
+.sec-head { border-top-width: 1px; }
+.section.running .sec-head { border-top-width: 2px; }
+.section { margin-bottom: 18px; }

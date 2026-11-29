@@ -326,11 +326,10 @@ function renderTop() {
   $("#tsEdit").innerHTML = `${emo("✏️")} 수정`;
   $("#tsDelete").innerHTML = `${emo("🗑️")} 삭제`;
   $("#calToggle").innerHTML = `${emo("📅")}<span class="lbl">${ui.calOpen ? "달력 접기" : "달력"}</span>`;
-  $("#calCard").classList.toggle("hidden", !ui.calOpen);
+  $("#calCard").classList.remove("hidden"); // 달력은 항상 표시
 }
 
 function renderCalendar() {
-  if (!ui.calOpen) return;
   const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   $("#calTitle").textContent = `${months[m]} ${y}`;
