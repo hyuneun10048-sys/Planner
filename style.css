@@ -962,3 +962,7 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 .sec-head { border-top-width: 1px; }
 .section.running .sec-head { border-top-width: 2px; }
 .section { margin-bottom: 18px; }
+
+/* 달력에서 날짜를 고르면 하루 카드 날짜가 잠깐 깜빡임 */
+.day-head.flash .day-date { animation: dayflash .9s ease-out; }
+@keyframes dayflash { 0%, 40% { opacity: .25; } 100% { opacity: 1; } }

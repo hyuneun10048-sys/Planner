@@ -370,7 +370,20 @@ $("#calGrid").addEventListener("click", (e) => {
   current = b.dataset.k;
   renderCalendar();
   renderDay();
+  showDayCard();
 });
+/** 고른 날짜의 하루 카드를 보여줌: 화면 밖이면 스크롤, 바뀐 날짜는 잠깐 깜빡임 */
+function showDayCard() {
+  const head = document.querySelector(".day-head");
+  if (!head) return;
+  const r = head.getBoundingClientRect();
+  if (r.top < 0 || r.top > window.innerHeight - 160) {
+    window.scrollTo({ top: window.scrollY + r.top - 12, behavior: "smooth" });
+  }
+  head.classList.remove("flash");
+  void head.offsetWidth; // 애니메이션 다시 시작
+  head.classList.add("flash");
+}
 $("#prevMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() - 1); renderCalendar(); };
 $("#nextMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() + 1); renderCalendar(); };
 $("#calToggle").onclick = () => { ui.calOpen = !ui.calOpen; saveUi(); renderTop(); renderCalendar(); };
