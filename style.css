@@ -966,3 +966,15 @@ select.field:disabled { color: var(--sub); background-color: var(--soft); }
 /* 달력에서 날짜를 고르면 하루 카드 날짜가 잠깐 깜빡임 */
 .day-head.flash .day-date { animation: dayflash .9s ease-out; }
 @keyframes dayflash { 0%, 40% { opacity: .25; } 100% { opacity: 1; } }
+
+/* GOALS 끌기 */
+.sub, .goal-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: hover) and (pointer: fine) { .sub, .goal-row { cursor: grab; } .sub .check, .g-st, .g-tg { cursor: pointer; } }
+.g-drop-line { list-style: none; height: 2px; background: var(--ink); margin: 2px 0; }
+.sub.drag-src, .goal.drag-src { opacity: .25; }
+
+/* 할 일 입력 + 목표 선택 */
+.add-todo { gap: 6px; align-items: center; }
+.add-todo .pk-select { flex: none; max-width: 42%; height: 38px; border: var(--bw) solid var(--ink); font-size: 12.5px; padding: 0 8px; }
+.add-todo .pk-select span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .add-todo { flex-wrap: wrap; } .add-todo .pk-select { max-width: 100%; width: 100%; height: 32px; } }

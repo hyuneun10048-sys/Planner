@@ -525,10 +525,23 @@ function renderSections(entries) {
         ${openAdd === sec.id ? `
           <form class="add-todo" autocomplete="off">
             <input name="text" placeholder="${kcalSec ? "음식 칼로리 입력 후 Enter (예: 샐러드 350)" : "할 일 입력 후 Enter"}" maxlength="120" />
+            ${!kcalSec && goalsList().some((g) => g.status !== "done") ? `<select name="goal" class="add-goal">
+              <option value="">목표 없음</option>
+              ${goalsList().filter((g) => g.status !== "done").map((g) => `<option value="${g.id}" ${(ui.addGoal || {})[sec.id] === g.id ? "selected" : ""}>${esc(g.title)}</option>`).join("")}
+            </select>` : ""}
           </form>` : ""}
       </div>`;
   }).join("");
 
+  const gsel = openAdd && wrap.querySelector(`.section[data-sec="${openAdd}"] .add-goal`);
+  if (gsel) {
+    attachSelect(gsel);
+    gsel.addEventListener("change", () => {
+      ui.addGoal = { ...(ui.addGoal || {}), [openAdd]: gsel.value }; // 섹션마다 마지막 목표 기억
+      saveUi();
+      wrap.querySelector(`.section[data-sec="${openAdd}"] .add-todo input`)?.focus();
+    });
+  }
   const input = openAdd && wrap.querySelector(`.section[data-sec="${openAdd}"] .add-todo input`);
   if (input) {
     if (!justAdded) input.value = typed;
@@ -626,6 +639,10 @@ $("#sections").addEventListener("submit", (e) => {
     if (m && m[1].trim()) { item.text = m[1].trim(); item.kcal = Number(m[2]); }
   }
   todosOf(current).push(item);
+  // 🎯 목표를 골랐으면 그 목표의 하위 태스크로도 넣고 연결
+  const goalId = e.target.elements.goal?.value;
+  const g = goalId && goalById(goalId);
+  if (g) linkTodoToGoal(item, g);
   justAdded = true;
   focusAdd = true;
   save();
@@ -786,6 +803,7 @@ $("#sections").addEventListener("focusout", (e) => {
   setTimeout(() => {
     const a = document.activeElement;
     if (a && a.closest && a.closest(".add-todo")) return; // 할 일 추가 후 다시 그려진 입력창
+    if (typeof pickPop !== "undefined" && pickPop) return;  // 목표 고르는 목록이 열려 있으면 유지
     if (!openAdd) return;
     lastAddClose = { id: openAdd, t: Date.now() };
     openAdd = null;
@@ -1755,6 +1773,7 @@ function paintTodoSheet() {
   acts.push(["routine", "🔁", ro && !ro.r.end ? "루틴 해제" : "루틴으로 만들기"]);
   acts.push(["start", doing ? "⏹️" : "▶️", doing ? "멈추기" : "시작하기"]);
   acts.push(["memo", "📝", t.memo ? "메모 수정" : "메모"]);
+  acts.push(["goal", "🎯", t.goalRef && goalById(t.goalRef.g) ? "목표 연결 해제" : "목표에 넣기"]);
   $("#tsActs").innerHTML = acts.map(([k, e, label]) => `<button type="button" class="ts-act" data-k="${k}"><span class="ts-ico">${emo(e)}</span>${label}</button>`).join("");
   $("#tsDate").value = day;
 }
@@ -1790,6 +1809,36 @@ $("#tsActs").addEventListener("click", (e) => {
       toggleTimer(t.sectionId, t.id);
       closeTodoSheet();
       return;
+    case "goal": {
+      if (t.goalRef && goalById(t.goalRef.g)) {
+        // 연결 해제: 하위 태스크는 목표에 남김
+        const r = subOfTodo(t);
+        if (r) { delete r.x.todoId; touch(r.g); }
+        delete t.goalRef;
+        touch(t);
+        renderGoals();
+        break;
+      }
+      const open = goalsList().filter((g) => g.status !== "done");
+      if (!open.length) { alert("먼저 GOALS에 목표를 만들어 주세요."); return; }
+      // 목표 고르기 (사이트 디자인 목록)
+      closePick();
+      const pop = document.createElement("div");
+      pop.className = "pk-pop pk-list";
+      pop.innerHTML = open.map((g) => `<button type="button" class="pk-opt" data-g="${g.id}">${g.secId && state.sections.some((y) => y.id === g.secId) ? emo(secById(g.secId).emoji) : emo("🎯")}<span>${esc(g.title)}</span></button>`).join("");
+      pop.addEventListener("click", (ev) => {
+        const pb = ev.target.closest("[data-g]");
+        if (!pb) return;
+        linkTodoToGoal(t, goalById(pb.dataset.g));
+        closePick();
+        save();
+        renderGoals();
+        renderDay();
+        paintTodoSheet();
+      });
+      placePop(pop, b);
+      return;
+    }
     case "memo": {
       const v = prompt("메모 (한 줄)", t.memo || "");
       if (v === null) return;
@@ -1947,6 +1996,119 @@ function renderGoals() {
   if (ui.subAddOpen) document.querySelector(`.goal[data-id="${ui.subAddOpen}"] .sub-add input`)?.focus();
 }
 
+/* ===========================================================
+   GOALS 끌어서 순서 바꾸기: 하위 태스크(다른 목표로도 이동) / 목표
+   마우스는 바로 끌기, 터치는 꾹 누른 뒤 끌기
+   =========================================================== */
+const gdrag = { timer: null, kind: null, gid: null, sid: null, el: null, x0: 0, y0: 0, mouse: false, active: false, ghost: null, target: null, before: null, suppress: false };
+$("#goalList").addEventListener("pointerdown", (e) => {
+  if (e.button > 0 || e.target.closest(".check, .g-st, .g-tg, input, form")) return;
+  const sub = e.target.closest(".sub");
+  const row = !sub && e.target.closest(".goal-row");
+  if (!sub && !row) return;
+  const goal = e.target.closest(".goal");
+  Object.assign(gdrag, { kind: sub ? "sub" : "goal", gid: goal.dataset.id, sid: sub ? sub.dataset.sub : null, el: sub || goal, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === "mouse" });
+  clearTimeout(gdrag.timer);
+  if (!gdrag.mouse) gdrag.timer = setTimeout(() => gStart(e.clientX, e.clientY), 400);
+});
+function gStart(x, y) {
+  if (!gdrag.el?.isConnected) return;
+  gdrag.active = true;
+  const src = gdrag.kind === "sub" ? gdrag.el : gdrag.el.querySelector(".goal-row");
+  const r = src.getBoundingClientRect();
+  const g = src.cloneNode(true);
+  g.className += " drag-ghost";
+  g.style.width = `${r.width}px`;
+  g.style.listStyle = "none";
+  gdrag.dx = x - r.left; gdrag.dy = y - r.top;
+  document.body.appendChild(g);
+  gdrag.ghost = g;
+  gdrag.el.classList.add("drag-src");
+  document.body.classList.add("dragging");
+  if (navigator.vibrate) navigator.vibrate(15);
+  gMove(x, y);
+}
+function gMove(x, y) {
+  gdrag.ghost.style.transform = `translate(${x - gdrag.dx}px, ${y - gdrag.dy}px)`;
+  document.querySelectorAll(".g-drop-line").forEach((el) => el.remove());
+  gdrag.target = null; gdrag.before = null;
+  const el = document.elementFromPoint(x, y);
+  const goal = el && el.closest("#goalList .goal");
+  if (!goal) return;
+  const line = document.createElement(gdrag.kind === "sub" ? "li" : "div");
+  line.className = "g-drop-line";
+  if (gdrag.kind === "sub") {
+    // 펼쳐진 목표 안에서만 하위 태스크 자리 찾기 (접힌 목표 위면 그 목표 맨 끝으로)
+    gdrag.target = goal.dataset.id;
+    const ul = goal.querySelector(".subs");
+    if (ul) {
+      const rows = [...ul.querySelectorAll(".sub:not(.drag-src)")];
+      const next = rows.find((row) => { const b = row.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      gdrag.before = next ? next.dataset.sub : null;
+      ul.insertBefore(line, next || null);
+    } else {
+      goal.querySelector(".goal-row").after(line);
+    }
+  } else {
+    const goals = [...document.querySelectorAll("#goalList .goal:not(.drag-src)")];
+    const next = goals.find((gl) => { const b = gl.getBoundingClientRect(); return y < b.top + b.height / 2; });
+    gdrag.target = "list";
+    gdrag.before = next ? next.dataset.id : null;
+    if (next) next.before(line); else $("#goalList").appendChild(line);
+  }
+  if (y < 70) window.scrollBy(0, -12); else if (y > window.innerHeight - 70) window.scrollBy(0, 12);
+}
+function gEnd(cancel) {
+  clearTimeout(gdrag.timer);
+  if (!gdrag.active) { gdrag.el = null; return; }
+  gdrag.active = false;
+  gdrag.suppress = true;
+  setTimeout(() => { gdrag.suppress = false; }, 300);
+  gdrag.ghost?.remove();
+  document.body.classList.remove("dragging");
+  document.querySelectorAll(".drag-src").forEach((el) => el.classList.remove("drag-src"));
+  document.querySelectorAll(".g-drop-line").forEach((el) => el.remove());
+  if (cancel || !gdrag.target) return;
+  if (gdrag.kind === "sub") {
+    const from = goalById(gdrag.gid), to = goalById(gdrag.target);
+    const x = from && (from.subs || []).find((y) => y.id === gdrag.sid);
+    if (!x || !to) return;
+    from.subs = from.subs.filter((y) => y.id !== x.id);
+    const list = (to.subs || []).slice();
+    const at = gdrag.before ? list.findIndex((y) => y.id === gdrag.before) : list.length;
+    list.splice(at < 0 ? list.length : at, 0, x);
+    to.subs = list;
+    if (from !== to) {
+      // 다른 목표로 옮기면 연결된 할 일의 목표 표시도 바꿈
+      const t = x.todoId && findTodo(x.todoId);
+      if (t) { t.goalRef = { g: to.id, s: x.id }; touch(t); renderDay(); }
+      autoGoalStatus(from); touch(from);
+      ui.goalOpen[to.id] = true; saveUi();
+    }
+    autoGoalStatus(to);
+    touch(to);
+  } else {
+    const ordered = goalsList().filter((g) => g.id !== gdrag.gid);
+    const at = gdrag.before ? ordered.findIndex((g) => g.id === gdrag.before) : ordered.length;
+    ordered.splice(at < 0 ? ordered.length : at, 0, goalById(gdrag.gid));
+    ordered.forEach((g, i) => { g.o = (i + 1) * 1000; touch(g); });
+    state.goals = ordered;
+  }
+  save();
+  renderGoals();
+}
+document.addEventListener("pointermove", (e) => {
+  if (gdrag.active) { gMove(e.clientX, e.clientY); return; }
+  if (!gdrag.el) return;
+  const moved = Math.hypot(e.clientX - gdrag.x0, e.clientY - gdrag.y0);
+  if (gdrag.mouse && moved > 5) gStart(e.clientX, e.clientY);
+  else if (!gdrag.mouse && moved > 8) { clearTimeout(gdrag.timer); gdrag.el = null; }
+});
+document.addEventListener("pointerup", () => gEnd(false));
+document.addEventListener("pointercancel", () => gEnd(!gdrag.active));
+document.addEventListener("touchmove", (e) => { if (gdrag.active) e.preventDefault(); }, { passive: false });
+document.addEventListener("click", (e) => { if (gdrag.suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+
 /* 상태 고르기 작은 메뉴 */
 function openStatusMenu(btn, gid) {
   closeStatusMenu();
@@ -2072,6 +2234,16 @@ $("#goalList").addEventListener("focusout", (e) => {
 $("#goalsDoneToggle").onclick = () => { ui.goalsHideDone = !ui.goalsHideDone; saveUi(); renderGoals(); };
 
 /* 🎯 하위 태스크 ↔ 할 일 연결 */
+/** 할 일을 목표의 하위 태스크로 넣고 서로 연결 */
+function linkTodoToGoal(t, g) {
+  if (!t || !g) return;
+  const x = { id: uid(), text: t.text, done: !!t.done, todoId: t.id };
+  g.subs = [...(g.subs || []), x];
+  t.goalRef = { g: g.id, s: x.id };
+  if (g.status === "done" && !t.done) g.status = "doing";
+  touch(g);
+  touch(t);
+}
 function subOfTodo(t) {
   if (!t || !t.goalRef) return null;
   const g = goalById(t.goalRef.g);
