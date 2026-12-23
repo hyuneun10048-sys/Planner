@@ -1456,6 +1456,18 @@ const syncOn = () => !!(sync.url && sync.token);
 const calendarOn = () => syncOn() && sync.calendar !== false;
 const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch {} };
 
+/** 이 브라우저가 데이터를 저장할 수 있는지 (앱 안 브라우저는 막혀 있는 경우가 많음) */
+function storageWorks() {
+  try {
+    const k = "__planner_test__";
+    localStorage.setItem(k, "1");
+    const ok = localStorage.getItem(k) === "1";
+    localStorage.removeItem(k);
+    return ok;
+  } catch { return false; }
+}
+const IN_APP = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)|DaumApps|everytimeApp|Bard|Gemini/i.test(navigator.userAgent);
+
 async function api(action, extra = {}, method = "GET", cfg = sync) {
   try {
     return await apiRaw(action, extra, method, cfg);
@@ -1469,11 +1481,21 @@ async function api(action, extra = {}, method = "GET", cfg = sync) {
 }
 async function apiRaw(action, extra, method, cfg) {
   let r;
-  if (method === "GET") {
-    r = await fetch(`${cfg.url}?${new URLSearchParams({ action, token: cfg.token, ...extra })}`);
-  } else {
-    // text/plain 으로 보내야 Apps Script 가 CORS 사전요청 없이 받아요
-    r = await fetch(cfg.url, { method: "POST", body: JSON.stringify({ action, token: cfg.token, ...extra }) });
+  // 응답이 20초 안에 없으면 멈춘 것으로 보고 오류 (앱 안 브라우저에서 생기기 쉬움)
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctrl && setTimeout(() => ctrl.abort(), 20000);
+  try {
+    if (method === "GET") {
+      r = await fetch(`${cfg.url}?${new URLSearchParams({ action, token: cfg.token, ...extra })}`, ctrl ? { signal: ctrl.signal } : {});
+    } else {
+      // text/plain 으로 보내야 Apps Script 가 CORS 사전요청 없이 받아요
+      r = await fetch(cfg.url, { method: "POST", body: JSON.stringify({ action, token: cfg.token, ...extra }), ...(ctrl ? { signal: ctrl.signal } : {}) });
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") throw new Error("스크립트가 20초 동안 응답하지 않았어요. 앱 안 브라우저라면 Safari나 크롬에서 열어 주세요");
+    throw e;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   const text = await r.text();
   try {
@@ -1561,6 +1583,8 @@ function openSyncSheet() {
   $("#syncDisconnect").classList.toggle("hidden", !syncOn());
   $("#syncLinkBtn").classList.toggle("hidden", !syncOn());
   setStatus(syncOn() ? "ok" : "off");
+  if (!storageWorks()) $("#syncState").textContent = "⚠️ 이 브라우저는 데이터를 저장할 수 없어요. 동기화는 Safari나 크롬에서 열어 주세요";
+  else if (IN_APP) $("#syncState").textContent = "⚠️ 앱 안 브라우저에서는 동기화가 안 될 수 있어요. 가능하면 Safari나 크롬에서 열어 주세요";
   $("#syncSheet").classList.remove("hidden");
   requestAnimationFrame(() => $("#syncSheet").classList.add("show"));
 }
@@ -1585,18 +1609,10 @@ async function connect(cfg, { askConflict = true } = {}) {
     applyMerged(remote);
     await push();
   } else if (remote && localUsed && askConflict) {
-    const useRemote = confirm(
-      "구글 드라이브에 이미 저장된 플래너 데이터가 있어요.\n\n" +
-      "[확인] 드라이브 데이터 불러오기 (이 기기 데이터는 덮어써져요)\n" +
-      "[취소] 이 기기 데이터를 드라이브에 올리기"
-    );
-    if (useRemote) applyRemote(remote);
-    else {
-      state.updatedAt = Date.now();
-      save(false);
-      const r = await api("replace", { data: state }, "POST");
-      if (!r.ok) throw new Error(r.error);
-    }
+    // 이 기기에서 쓰던 데이터가 있으면 드라이브 데이터와 항목별로 합침
+    // (확인창으로 고르게 하면, 확인창이 안 뜨는 브라우저에서 드라이브가 덮어써질 수 있어서 덮어쓰기는 없앰)
+    applyMerged(remote);
+    await push();
   } else if (remote) {
     applyRemote(remote);
   } else {
@@ -1624,12 +1640,21 @@ $("#syncForm").addEventListener("submit", async (e) => {
     return;
   }
   if (!cfg.token) { $("#syncToken").focus(); return; }
-  $("#syncState").textContent = "연결 확인 중…";
+  if (!storageWorks()) {
+    $("#syncState").textContent = "이 브라우저는 데이터를 저장할 수 없어서 동기화를 쓸 수 없어요. Safari나 크롬에서 열어 주세요";
+    return;
+  }
+  const btn = $("#syncForm .sheet-save");
+  btn.disabled = true;
+  $("#syncState").textContent = "연결 확인 중… (최대 20초)";
   try {
     await connect(cfg);
-    closeSyncSheet();
+    $("#syncState").textContent = "✓ 연결됐어요";
+    setTimeout(closeSyncSheet, 700);
   } catch (err) {
     $("#syncState").textContent = `연결 실패: ${err.message}`;
+  } finally {
+    btn.disabled = false;
   }
 });
 $("#syncDisconnect").onclick = () => {
