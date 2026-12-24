@@ -1556,6 +1556,7 @@ function applyMerged(remote) {
   const merged = mergeStates(state, normalize(remote));
   if (canon(merged) !== canon(state)) {
     state = merged;
+    if (removeStrayDefaultSections()) schedulePush();
     save(false);
     renderGoals();
     renderCalendar();
@@ -1593,6 +1594,42 @@ function closeSyncSheet() {
   setTimeout(() => $("#syncSheet").classList.add("hidden"), 200);
 }
 
+/** 이 기기에 할 일·기록·목표가 하나라도 있는지 */
+function hasRealContent() {
+  return Object.values(state.todos).some((l) => l && l.length) || state.logs.length > 0 || goalsList().length > 0;
+}
+/** 할 일·기록·목표·타이머가 하나도 연결되지 않은 섹션을 지움 (다른 기기와 합치기 전) */
+function sectionUsed(id) {
+  return Object.values(state.todos).some((l) => (l || []).some((t) => t.sectionId === id))
+    || state.logs.some((l) => l.sectionId === id)
+    || goalsList().some((g) => g.secId === id)
+    || state.running?.sectionId === id;
+}
+function pruneUnusedSections() {
+  state.sections = state.sections.filter((x) => x.id === DIET_ID || sectionUsed(x.id));
+}
+
+/** 다른 기기에서 손대지 않은 기본 섹션(공부·업무·운동·개인)이 합쳐져 들어온 경우 정리
+    - 이름을 바꾸거나 고친 적 없는(u 없음) 기본 이름 섹션이고, 할 일이 없고, 기록은 1분 미만뿐일 때만 */
+const DEFAULT_SEC_NAMES = ["공부", "업무", "운동", "개인"];
+function removeStrayDefaultSections() {
+  const real = state.sections.filter((x) => x.u && x.id !== DIET_ID); // 직접 손본 섹션이 있을 때만 (새로 시작한 기기는 건드리지 않음)
+  if (!real.length) return false;
+  let changed = false;
+  for (const sec of state.sections.slice()) {
+    if (sec.u || !DEFAULT_SEC_NAMES.includes(sec.name)) continue;
+    const hasTodo = Object.values(state.todos).some((l) => (l || []).some((t) => t.sectionId === sec.id));
+    const logs = state.logs.filter((l) => l.sectionId === sec.id);
+    if (hasTodo || logs.some((l) => l.end - l.start >= 60000) || state.running?.sectionId === sec.id) continue;
+    logs.forEach((l) => tomb(l.id));
+    state.logs = state.logs.filter((l) => l.sectionId !== sec.id);
+    state.sections = state.sections.filter((x) => x.id !== sec.id);
+    tomb(sec.id);
+    changed = true;
+  }
+  return changed;
+}
+
 async function connect(cfg, { askConflict = true } = {}) {
   const ping = await api("ping", {}, "GET", cfg);
   if (!ping.ok) throw new Error(ping.error === "unauthorized" ? "비밀번호가 맞지 않아요" : ping.error);
@@ -1602,14 +1639,16 @@ async function connect(cfg, { askConflict = true } = {}) {
   sync = cfg;
   saveSync();
   const remote = res.data;
-  const localUsed = !!state.updatedAt;
+  // 이 기기에 실제로 쓴 내용(할 일·기록·목표)이 있을 때만 합침. 손대지 않은 기본 섹션이 끼어들지 않게
+  const localUsed = hasRealContent();
   const sameAsBefore = prev.url === cfg.url && prev.token === cfg.token;
   if (remote && sameAsBefore) {
     // 이미 이 주소로 연결돼 있던 기기: 묻지 않고 항목별로 합치기
     applyMerged(remote);
     await push();
   } else if (remote && localUsed && askConflict) {
-    // 이 기기에서 쓰던 데이터가 있으면 드라이브 데이터와 항목별로 합침
+    // 이 기기에서 쓰던 데이터가 있으면 드라이브 데이터와 항목별로 합침 (아무것도 안 들어 있는 섹션은 빼고)
+    pruneUnusedSections();
     // (확인창으로 고르게 하면, 확인창이 안 뜨는 브라우저에서 드라이브가 덮어써질 수 있어서 덮어쓰기는 없앰)
     applyMerged(remote);
     await push();
@@ -2598,6 +2637,7 @@ attachSelect($("#gsSendSec"), { sections: true });
 /* ===========================================================
    시작 & 실시간 갱신
    =========================================================== */
+if (removeStrayDefaultSections()) save(); // 끼어든 기본 섹션 정리 후 드라이브에도 반영
 renderTop();
 renderGoals();
 renderCalendar();
