@@ -1690,6 +1690,36 @@ async function handleConnectLink() {
   }
 }
 
+/** 가져오기 링크(#import=...): 목표(+하위 태스크)를 이 플래너에 추가. 이미 있는 목표(같은 id)는 건너뜀 */
+function handleImportLink() {
+  const m = location.hash.match(/^#import=(.+)$/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  let data;
+  try { data = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch { alert("가져오기 링크가 올바르지 않아요"); return; }
+  const incoming = Array.isArray(data.goals) ? data.goals : [];
+  let added = 0;
+  for (const g of incoming) {
+    if (!g || !g.id || !g.title || goalById(g.id) || state.del[g.id]) continue;
+    const o = Math.max(0, ...goalsList().map((x) => x.o || 0)) + 1000;
+    goalsList().push({
+      id: String(g.id), title: String(g.title).slice(0, 80), status: g.status || "todo",
+      ...(g.due ? { due: g.due } : {}), ...(g.memo ? { memo: String(g.memo).slice(0, 120) } : {}),
+      subs: (g.subs || []).map((x) => ({ id: String(x.id || uid()), text: String(x.text).slice(0, 80), done: !!x.done, ...(x.due ? { due: x.due } : {}) })),
+      o, u: Date.now(),
+    });
+    ui.goalOpen[g.id] = true;
+    added++;
+  }
+  saveUi();
+  save();
+  renderGoals();
+  const card = $("#goalsCard");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => alert(added ? `목표 ${added}개를 가져왔어요` : "이미 가져온 목표예요"), 300);
+}
+window.addEventListener("hashchange", handleImportLink);
+
 async function initSync() {
   $("#syncBtn").innerHTML = `${emo("☁️")}<span class="lbl">동기화</span><span class="sync-dot"></span>`;
   await handleConnectLink();
@@ -2572,6 +2602,7 @@ renderTop();
 renderGoals();
 renderCalendar();
 renderDay();
+handleImportLink();
 initSync();
 
 let tick = 0;
