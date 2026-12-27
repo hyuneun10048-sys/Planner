@@ -1750,12 +1750,24 @@ function handleImportLink() {
     ui.goalOpen[g.id] = true;
     added++;
   }
+  // 할 일: [{ id, day: "YYYY-MM-DD", sectionId, text }]
+  let addedTodos = 0, firstDay = null;
+  for (const t of Array.isArray(data.todos) ? data.todos : []) {
+    if (!t || !t.id || !t.text || !/^\d{4}-\d{2}-\d{2}$/.test(t.day || "") || findTodo(t.id) || state.del[t.id]) continue;
+    const sec = state.sections.find((x) => x.id === t.sectionId && x.kind !== "kcal") || state.sections.find((x) => x.kind !== "kcal");
+    if (!sec) continue;
+    todosOf(t.day).push({ id: String(t.id), sectionId: sec.id, text: String(t.text).slice(0, 120), done: false, u: Date.now() });
+    addedTodos++;
+    firstDay = firstDay || t.day;
+  }
   saveUi();
   save();
   renderGoals();
-  const card = $("#goalsCard");
-  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-  setTimeout(() => alert(added ? `목표 ${added}개를 가져왔어요` : "이미 가져온 목표예요"), 300);
+  renderCalendar();
+  if (addedTodos && firstDay) { goTo(firstDay); showDayCard(); }
+  else if (added) { const card = $("#goalsCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  const msg = [added && `목표 ${added}개`, addedTodos && `할 일 ${addedTodos}개`].filter(Boolean).join(", ");
+  setTimeout(() => alert(msg ? `${msg}를 가져왔어요` : "이미 가져온 항목이에요"), 300);
 }
 window.addEventListener("hashchange", handleImportLink);
 
