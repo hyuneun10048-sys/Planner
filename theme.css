@@ -543,3 +543,6 @@ body { overflow-x: hidden; }
 .mv-range { min-width: 0 !important; padding: 0 4px; line-height: 28px; height: 28px; }
 .mv-range { position: relative; top: 1px; }
 .mv-nav .mv-arrow { position: relative; top: -1px; }
+.g-tg { font-size: 17px; line-height: 1; display: grid; place-items: center; }
+.g-tg svg { transition: transform .2s ease; }
+.goal.open .g-tg svg { transform: rotate(90deg); }

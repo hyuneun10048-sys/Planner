@@ -2126,7 +2126,7 @@ function renderGoals() {
     return `
       <li class="goal st-${g.status || "todo"} ${open ? "open" : ""}" data-id="${g.id}">
         <div class="goal-row">
-          <button class="g-tg" data-g="toggle" aria-label="펼치기">${open ? "▾" : "▸"}</button>
+          <button class="g-tg" data-g="toggle" aria-label="펼치기"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M4 2.2 8.2 6 4 9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="g-title" data-g="edit">${g.secId && state.sections.some((y) => y.id === g.secId) ? `<span class="g-sec">${emo(secById(g.secId).emoji)}</span>` : ""}${esc(g.title)}${subs.length ? `<span class="g-cnt">${nDone}/${subs.length}</span>` : ""}</button>
           ${due ? `<span class="g-due tag ${due.over ? "over" : due.soon ? "soon" : ""}">${due.text}<i>·</i>${due.dd}</span>` : ""}
           <button class="g-st st-${g.status || "todo"}" data-g="status"><i></i>${statusLabel(g.status)}</button>
