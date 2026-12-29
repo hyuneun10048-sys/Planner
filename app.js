@@ -2126,8 +2126,8 @@ function renderGoals() {
               const sd = dueText(x.due, x.done);
               const linkDay = x.todoId ? todoDay(x.todoId) : null;
               return `
-              <li class="sub ${x.done ? "done" : ""}" data-sub="${x.id}">
-                <button class="check" data-g="subtoggle" aria-label="완료">${CHECK_SVG}</button>
+              <li class="sub ${x.done ? "done" : x.doing ? "doing" : ""}" data-sub="${x.id}">
+                <button class="check" data-g="subtoggle" aria-label="${x.done ? "완료" : x.doing ? "진행 중" : "할 일"}">${CHECK_SVG}</button>
                 <button class="sub-text" data-g="subedit">${esc(x.text)}</button>
                 ${linkDay ? `<span class="sub-link" title="${esc(secById(findTodo(x.todoId).sectionId).name)} 할 일과 연결됨">${emo(secById(findTodo(x.todoId).sectionId).emoji)}${fromKey(linkDay).getMonth() + 1}/${fromKey(linkDay).getDate()}</span>` : ""}
                 ${sd ? `<span class="g-due tag ${sd.over ? "over" : sd.soon ? "soon" : ""}">${sd.text}<i>·</i>${sd.dd}</span>` : ""}
@@ -2306,7 +2306,10 @@ $("#goalList").addEventListener("click", (e) => {
     case "subtoggle": {
       const x = (g.subs || []).find((y) => y.id === sid);
       if (!x) return;
-      x.done = !x.done;
+      // 누를 때마다: 빈 동그라미 → 반원(진행 중) → 체크(완료) → 빈 동그라미
+      if (x.done) { x.done = false; delete x.doing; }
+      else if (x.doing) { x.done = true; delete x.doing; }
+      else x.doing = true;
       // 연결된 할 일도 같이 체크
       const t = x.todoId && findTodo(x.todoId);
       if (t) { t.done = x.done; touch(t); renderCalendar(); renderDay(); }
@@ -2324,7 +2327,7 @@ function autoGoalStatus(g) {
   const subs = g.subs || [];
   if (g.status === "hold" || !subs.length) return;
   if (subs.every((y) => y.done)) g.status = "done";
-  else if (subs.some((y) => y.done) && (g.status === "todo" || g.status === "done")) g.status = "doing";
+  else if (subs.some((y) => y.done || y.doing) && (g.status === "todo" || g.status === "done")) g.status = "doing";
   else if (g.status === "done") g.status = "doing";
 }
 $("#goalList").addEventListener("submit", (e) => {
@@ -2402,6 +2405,7 @@ function syncSubFromTodo(t) {
   const r = subOfTodo(t);
   if (!r) return;
   r.x.done = !!t.done;
+  if (r.x.done) delete r.x.doing;
   r.x.text = t.text;
   autoGoalStatus(r.g);
   touch(r.g);
