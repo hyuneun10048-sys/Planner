@@ -121,6 +121,13 @@ function mergeStates(a, b) {
   });
   var logs = pick(a.logs, b.logs).sort(function (x, y) { return x.start - y.start; });
   var goals = pick(a.goals, b.goals).sort(function (x, y) { return (x.o || 0) - (y.o || 0); });
+  // Daily Move: 날짜별 진로 관련 작은 행동 (todos 와 같은 방식, 예전 파일에 없어도 됨)
+  var careerActions = {};
+  Object.keys(a.careerActions || {}).concat(Object.keys(b.careerActions || {})).forEach(function (day) {
+    if (careerActions[day]) return;
+    var list = pick((a.careerActions || {})[day], (b.careerActions || {})[day]);
+    if (list.length) careerActions[day] = list;
+  });
   var runA = a.runningU || 0, runB = b.runningU || 0;
   return {
     v: 3,
@@ -128,6 +135,7 @@ function mergeStates(a, b) {
     todos: todos,
     logs: logs,
     goals: goals,
+    careerActions: careerActions,
     running: runA >= runB ? (a.running || null) : (b.running || null),
     runningU: Math.max(runA, runB),
     orderU: Math.max(a.orderU || 0, b.orderU || 0),
@@ -1239,6 +1247,7 @@ function renderDay() {
   renderSections(entries);
   renderTimetable(entries);
   renderLogs(entries);
+  renderMoves();
 }
 
 /* ===========================================================
@@ -1596,7 +1605,8 @@ function closeSyncSheet() {
 
 /** 이 기기에 할 일·기록·목표가 하나라도 있는지 */
 function hasRealContent() {
-  return Object.values(state.todos).some((l) => l && l.length) || state.logs.length > 0 || goalsList().length > 0;
+  return Object.values(state.todos).some((l) => l && l.length) || state.logs.length > 0 || goalsList().length > 0
+    || Object.values(state.careerActions || {}).some((l) => l && l.length);
 }
 /** 할 일·기록·목표·타이머가 하나도 연결되지 않은 섹션을 지움 (다른 기기와 합치기 전) */
 function sectionUsed(id) {
@@ -2697,3 +2707,117 @@ $("#sheetKcal").addEventListener("change", () => {
   draft.kind = $("#sheetKcal").checked ? "kcal" : "";
   // (캘린더 선택칸은 사용하지 않음)
 });
+
+
+/* ===========================================================
+   🌱 DAILY MOVE — 날짜별 진로 관련 작은 행동 한 줄 기록
+   state.careerActions = { "YYYY-MM-DD": [{ id, text, u }] }
+   (연속 기록 같은 압박 요소 없이, 한 날만 모아서 보여줌)
+   =========================================================== */
+const movesOf = (k) => ((state.careerActions ||= {})[k] ||= []);
+const movesOn = (k) => ((state.careerActions || {})[k] || []);
+const MV_MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MV_DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+let mvOffset = 0; // 선택한 날 기준으로 몇 주/몇 달 이동했는지
+
+function mvPeriod() {
+  const view = ui.moveView === "month" ? "month" : "week";
+  const base = fromKey(current);
+  let start, end;
+  if (view === "week") {
+    start = new Date(base); start.setDate(base.getDate() - ((base.getDay() + 6) % 7) + mvOffset * 7); // 월요일 시작
+    end = new Date(start); end.setDate(start.getDate() + 7);
+  } else {
+    start = new Date(base.getFullYear(), base.getMonth() + mvOffset, 1);
+    end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  }
+  const days = [];
+  for (const d = new Date(start); d < end; d.setDate(d.getDate() + 1)) days.push(dateKey(d));
+  return { view, start, end, days };
+}
+
+function renderMoves() {
+  if (!window.mvReady || !$("#moveCard")) return; // 파일 끝의 Daily Move 코드가 준비되기 전엔 건너뜀
+  const d = fromKey(current);
+  $("#mvDayLabel").textContent = `${MV_MON[d.getMonth()]} ${d.getDate()} ${MV_DOW[d.getDay()]}`;
+  $("#mvDayList").innerHTML = movesOn(current).map((m) => `
+    <li class="mv-item" data-id="${m.id}">
+      <span class="mv-dot"></span><span class="mv-text">${esc(m.text)}</span>
+      <button class="mv-del" aria-label="지우기">×</button>
+    </li>`).join("");
+
+  const { view, start, end, days } = mvPeriod();
+  document.querySelectorAll(".mv-tab").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+  const last = new Date(end); last.setDate(end.getDate() - 1);
+  $("#mvRange").textContent = view === "week"
+    ? `${MV_MON[start.getMonth()]} ${start.getDate()} – ${start.getMonth() === last.getMonth() ? "" : MV_MON[last.getMonth()] + " "}${last.getDate()}`
+    : `${MV_MON[start.getMonth()]} ${start.getFullYear()}`;
+  const did = days.filter((k) => movesOn(k).length);
+  const total = did.reduce((n, k) => n + movesOn(k).length, 0);
+  $("#mvCount").innerHTML = did.length ? `<b>${did.length}</b> DAYS · ${total} MOVES` : "";
+  // 주간: 7일 모두(못한 날은 비워 둠) / 월간: 기록한 날만
+  const shown = view === "week" ? days : did;
+  $("#mvDays").innerHTML = shown.length ? shown.map((k) => {
+    const x = fromKey(k), list = movesOn(k);
+    return `<li class="mv-day${k === current ? " cur" : ""}${list.length ? "" : " empty"}" data-day="${k}">
+      <span class="mv-date">${x.getMonth() + 1}/${x.getDate()} <em>${MV_DOW[x.getDay()]}</em></span>
+      <span class="mv-acts">${list.map((m) => `<span>${esc(m.text)}</span>`).join("")}</span>
+    </li>`;
+  }).join("") : `<li class="mv-none">이 달에는 아직 기록이 없어요</li>`;
+}
+
+$("#mvAddForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("#mvInput").value.trim();
+  if (!text) return;
+  movesOf(current).push({ id: uid(), text: text.slice(0, 100), u: Date.now() });
+  $("#mvInput").value = "";
+  save();
+  renderMoves();
+});
+$("#mvDayList").addEventListener("click", (e) => {
+  const li = e.target.closest(".mv-item");
+  if (!li) return;
+  const list = movesOf(current);
+  const m = list.find((x) => x.id === li.dataset.id);
+  if (!m) return;
+  if (e.target.closest(".mv-del")) {
+    state.careerActions[current] = list.filter((x) => x !== m);
+    if (!state.careerActions[current].length) delete state.careerActions[current];
+    tomb(m.id);
+    save();
+    renderMoves();
+    return;
+  }
+  // 글자를 누르면 그 자리에서 고치기 (비우면 지움)
+  if (li.querySelector("input")) return;
+  const span = li.querySelector(".mv-text");
+  const inp = document.createElement("input");
+  inp.className = "mv-edit"; inp.maxLength = 100; inp.value = m.text;
+  span.replaceWith(inp);
+  inp.focus();
+  let done = false;
+  const finish = (ok) => {
+    if (done) return; done = true;
+    const v = inp.value.trim();
+    if (ok && v && v !== m.text) { m.text = v; m.u = Date.now(); save(); }
+    else if (ok && !v) { state.careerActions[current] = list.filter((x) => x !== m); tomb(m.id); save(); }
+    renderMoves();
+  };
+  inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); finish(true); } if (ev.key === "Escape") finish(false); });
+  inp.addEventListener("blur", () => finish(true));
+});
+document.querySelectorAll(".mv-tab").forEach((b) => b.addEventListener("click", () => {
+  ui.moveView = b.dataset.view; mvOffset = 0; saveUi(); renderMoves();
+}));
+$("#mvPrev").onclick = () => { mvOffset--; renderMoves(); };
+$("#mvNext").onclick = () => { mvOffset++; renderMoves(); };
+$("#mvDays").addEventListener("click", (e) => {
+  const li = e.target.closest(".mv-day");
+  if (!li) return;
+  mvOffset = 0;
+  goTo(li.dataset.day);
+  $("#moveCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+window.mvReady = true;
+renderMoves();

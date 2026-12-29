@@ -128,6 +128,13 @@ function mergeStates(a, b) {
   });
   var logs = pick(a.logs, b.logs).sort(function (x, y) { return x.start - y.start; });
   var goals = pick(a.goals, b.goals).sort(function (x, y) { return (x.o || 0) - (y.o || 0); });
+  // Daily Move: 날짜별 진로 관련 작은 행동 (todos 와 같은 방식, 예전 파일에 없어도 됨)
+  var careerActions = {};
+  Object.keys(a.careerActions || {}).concat(Object.keys(b.careerActions || {})).forEach(function (day) {
+    if (careerActions[day]) return;
+    var list = pick((a.careerActions || {})[day], (b.careerActions || {})[day]);
+    if (list.length) careerActions[day] = list;
+  });
   var runA = a.runningU || 0, runB = b.runningU || 0;
   return {
     v: 3,
@@ -135,6 +142,7 @@ function mergeStates(a, b) {
     todos: todos,
     logs: logs,
     goals: goals,
+    careerActions: careerActions,
     running: runA >= runB ? (a.running || null) : (b.running || null),
     runningU: Math.max(runA, runB),
     orderU: Math.max(a.orderU || 0, b.orderU || 0),

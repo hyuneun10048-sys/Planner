@@ -99,6 +99,33 @@
       </details>
     </section>
 
+    <!-- 🌱 Daily Move: 진로 관련 작은 행동 한 줄 기록 -->
+    <section class="card move-card" id="moveCard">
+      <div class="goals-head move-head">
+        <h2 class="cal-title">DAILY MOVE</h2>
+        <span class="goals-actions">
+          <button class="ghost-pill goals-btn mv-tab" data-view="week">WEEK</button>
+          <button class="ghost-pill goals-btn mv-tab" data-view="month">MONTH</button>
+        </span>
+      </div>
+      <div class="mv-today">
+        <div class="mv-day-label" id="mvDayLabel"></div>
+        <ul class="mv-list" id="mvDayList"></ul>
+        <form class="mv-add" id="mvAddForm" autocomplete="off">
+          <input name="text" id="mvInput" maxlength="100" placeholder="오늘 진로를 위해 한 작은 행동 (예: 공고 1개 지원함)" />
+        </form>
+      </div>
+      <div class="mv-sum">
+        <div class="mv-sum-head">
+          <button class="mv-arrow" id="mvPrev" aria-label="이전">‹</button>
+          <span class="mv-range" id="mvRange"></span>
+          <button class="mv-arrow" id="mvNext" aria-label="다음">›</button>
+          <span class="mv-count" id="mvCount"></span>
+        </div>
+        <ul class="mv-days" id="mvDays"></ul>
+      </div>
+    </section>
+
     <p class="hint">섹션 이름을 누르면 시간 기록이 시작되고, 다시 누르면 멈춰요. · 편집 모드에서 섹션을 누르면 이름·아이콘·색을 바꿀 수 있어요. · 지난 시간은 타임테이블에서 시작 칸 → 끝 칸을 차례로 눌러 기록해요.</p>
   </div>
 
