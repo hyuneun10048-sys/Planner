@@ -411,8 +411,14 @@ function showDayCard() {
   void head.offsetWidth; // 애니메이션 다시 시작
   head.classList.add("flash");
 }
-$("#prevMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() - 1); renderCalendar(); };
-$("#nextMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() + 1); renderCalendar(); };
+function slideCal(dir) {
+  const el = $(".cal-grid");
+  if (!el) return;
+  el.classList.remove("cal-in-l", "cal-in-r"); void el.offsetWidth;
+  el.classList.add(dir > 0 ? "cal-in-r" : "cal-in-l");
+}
+$("#prevMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() - 1); renderCalendar(); slideCal(-1); };
+$("#nextMonth").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() + 1); renderCalendar(); slideCal(1); };
 $("#calToggle").onclick = () => { ui.calOpen = !ui.calOpen; saveUi(); renderTop(); renderCalendar(); };
 $("#todayBtn").onclick = () => goTo(todayKey());
 $("#refreshBtn").onclick = () => {

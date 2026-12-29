@@ -493,3 +493,28 @@ html, body { background: var(--bg); color: var(--ink); }
 /* 하위 태스크: 반원 = 진행 중 */
 .sub.doing .check { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border-color: var(--ink); }
 .sub.doing .check svg { opacity: 0; }
+/* ---------- MOVE: GOALS와 같은 회색 블록 스타일로 ---------- */
+.mv-panel { background: var(--soft); border: 0; border-radius: 10px; padding: 12px 12px; }
+@media (max-width: 520px) { .mv-panel { padding-left: 10px; padding-right: 10px; } }
+.mv-ph { margin-bottom: 4px; min-height: 26px; }
+.mv-sum .mv-ph { justify-content: space-between; margin-bottom: 10px; }
+.mv-nav { border: 0; background: #fff; }
+.mv-stats { margin: 0 0 8px; }
+.mv-chip { background: #fff; }
+.mv-day { background: #fff; border: 0; }
+.mv-day.cur { background: #fff; box-shadow: inset 3px 0 0 var(--brown); }
+.mv-day:not(.empty) .mv-dh { border-bottom-color: var(--line); }
+.mv-none { padding: 6px 2px 2px; text-align: center; color: var(--faint); }
+.mv-new { padding-top: 6px; }
+.mv-dh, .mv-day.empty .mv-dh { padding-left: 12px; padding-right: 12px; }
+.mv-acts { padding-left: 12px; padding-right: 12px; }
+.mv-day.cur { box-shadow: none; background: var(--pink); }
+.mv-day.cur .mv-dh { border-bottom-color: rgba(77, 51, 47, .1); }
+.mv-day.empty .mv-dh { padding-top: 8px; padding-bottom: 8px; }
+/* 달력 월 넘김: 넘긴 방향에서 살짝 밀려 들어오기 */
+@keyframes calInR { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes calInL { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.cal-in-r { animation: calInR .32s cubic-bezier(.4, 0, .2, 1) both; }
+.cal-in-l { animation: calInL .32s cubic-bezier(.4, 0, .2, 1) both; }
+.cal-card { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .cal-in-r, .cal-in-l { animation: none; } }
