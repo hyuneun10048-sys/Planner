@@ -537,3 +537,9 @@ body { overflow-x: hidden; }
 .mv-dow { position: relative; top: 0; }
 .mv-sum { overflow: hidden; }
 .mv-range { min-width: 92px; }
+/* 주/달 이동 알약: 안쪽 여백 줄이고 숫자 세로 가운데 */
+.mv-nav { height: 28px; padding: 0 2px; gap: 0; align-items: center; }
+.mv-nav .mv-arrow { width: 24px; height: 28px; display: grid; place-items: center; line-height: 1; padding: 0; }
+.mv-range { min-width: 0 !important; padding: 0 4px; line-height: 28px; height: 28px; }
+.mv-range { position: relative; top: 1px; }
+.mv-nav .mv-arrow { position: relative; top: -1px; }
