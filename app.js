@@ -2785,6 +2785,7 @@ function mvPeriod() {
 }
 
 const MV_KDOW = ["일", "월", "화", "수", "목", "금", "토"];
+const MV_HDOW = ["日", "月", "火", "水", "木", "金", "土"];
 function renderMoves() {
   if (!window.mvReady || !$("#moveCard")) return; // 파일 끝의 Daily Move 코드가 준비되기 전엔 건너뜀
   const d = fromKey(current);
@@ -2817,7 +2818,7 @@ function renderMoves() {
     const x = fromKey(k), list = movesOn(k), dow = x.getDay();
     return `<div class="mv-day${k === current ? " cur" : ""}${list.length ? "" : " empty"}" data-day="${k}">
       <div class="mv-dh">
-        <span class="mv-num">${x.getDate()}</span><span class="mv-dow${dow === 0 ? " sun" : dow === 6 ? " sat" : ""}">${MV_KDOW[dow]}</span>
+        <span class="mv-num">${x.getDate()}</span><span class="mv-dow${dow === 0 ? " sun" : dow === 6 ? " sat" : ""}">${MV_HDOW[dow]}</span>
         ${list.length ? `<span class="mv-n">${list.length}개</span>` : ""}
       </div>
       ${list.length ? `<ul class="mv-acts">${list.map((m) => `<li><span class="mv-dot"></span>${esc(m.text)}</li>`).join("")}</ul>` : ""}
