@@ -518,3 +518,7 @@ html, body { background: var(--bg); color: var(--ink); }
 .cal-in-l { animation: calInL .32s cubic-bezier(.4, 0, .2, 1) both; }
 .cal-card { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cal-in-r, .cal-in-l { animation: none; } }
+/* MOVE 칸 제목·내용을 안쪽 흰 칸 글자와 같은 줄에 */
+.mv-ph, .mv-list, .mv-new, .mv-add { margin-left: 12px; margin-right: 12px; }
+@media (max-width: 520px) { .mv-ph, .mv-list, .mv-new, .mv-add { margin-left: 10px; margin-right: 10px; } }
+.mv-ph { margin-right: 0 !important; }
