@@ -522,3 +522,5 @@ html, body { background: var(--bg); color: var(--ink); }
 .mv-ph, .mv-list, .mv-new, .mv-add { margin-left: 12px; margin-right: 12px; }
 @media (max-width: 520px) { .mv-ph, .mv-list, .mv-new, .mv-add { margin-left: 10px; margin-right: 10px; } }
 .mv-ph { margin-right: 0 !important; }
+/* 날짜 숫자 폭 고정 → 요일 글자가 같은 세로줄에 */
+.mv-num, .mv-day.empty .mv-num { display: inline-block; min-width: 22px; }
