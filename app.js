@@ -2736,10 +2736,12 @@ function mvPeriod() {
   return { view, start, end, days };
 }
 
+const MV_KDOW = ["일", "월", "화", "수", "목", "금", "토"];
 function renderMoves() {
   if (!window.mvReady || !$("#moveCard")) return; // 파일 끝의 Daily Move 코드가 준비되기 전엔 건너뜀
   const d = fromKey(current);
-  $("#mvDayLabel").textContent = `${MV_MON[d.getMonth()]} ${d.getDate()} ${MV_DOW[d.getDay()]}`;
+  $("#mvDayTitle").textContent = current === todayKey() ? "오늘" : `${d.getDate()}일`;
+  $("#mvDayLabel").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${MV_KDOW[d.getDay()]}요일`;
   $("#mvDayList").innerHTML = movesOn(current).map((m) => `
     <li class="mv-item" data-id="${m.id}">
       <span class="mv-dot"></span><span class="mv-text">${esc(m.text)}</span>
@@ -2749,22 +2751,39 @@ function renderMoves() {
   const { view, start, end, days } = mvPeriod();
   document.querySelectorAll(".mv-tab").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
   const last = new Date(end); last.setDate(end.getDate() - 1);
+  $("#mvSumTitle").textContent = view === "week" ? "위클리" : "먼슬리";
   $("#mvRange").textContent = view === "week"
-    ? `${MV_MON[start.getMonth()]} ${start.getDate()} – ${start.getMonth() === last.getMonth() ? "" : MV_MON[last.getMonth()] + " "}${last.getDate()}`
-    : `${MV_MON[start.getMonth()]} ${start.getFullYear()}`;
+    ? `${start.getMonth() + 1}.${start.getDate()}–${last.getMonth() + 1}.${last.getDate()}`
+    : `${start.getFullYear()}.${start.getMonth() + 1}`;
   const did = days.filter((k) => movesOn(k).length);
   const total = did.reduce((n, k) => n + movesOn(k).length, 0);
-  $("#mvCount").innerHTML = did.length ? `<b>${did.length}</b> DAYS · ${total} MOVES` : "";
+  $("#mvCount").innerHTML = `
+    <span class="mv-chip"><i class="c1"></i>기록한 날<b>${did.length}</b></span>
+    <span class="mv-chip"><i class="c2"></i>작은 행동<b>${total}</b></span>`;
   // 주간: 7일 모두(못한 날은 비워 둠) / 월간: 기록한 날만
   const shown = view === "week" ? days : did;
   $("#mvDays").innerHTML = shown.length ? shown.map((k) => {
-    const x = fromKey(k), list = movesOn(k);
-    return `<li class="mv-day${k === current ? " cur" : ""}${list.length ? "" : " empty"}" data-day="${k}">
-      <span class="mv-date">${x.getMonth() + 1}/${x.getDate()} <em>${MV_DOW[x.getDay()]}</em></span>
-      <span class="mv-acts">${list.map((m) => `<span>${esc(m.text)}</span>`).join("")}</span>
-    </li>`;
-  }).join("") : `<li class="mv-none">이 달에는 아직 기록이 없어요</li>`;
+    const x = fromKey(k), list = movesOn(k), dow = x.getDay();
+    return `<div class="mv-day${k === current ? " cur" : ""}${list.length ? "" : " empty"}" data-day="${k}">
+      <div class="mv-dh">
+        <span class="mv-num">${x.getDate()}</span><span class="mv-dow${dow === 0 ? " sun" : dow === 6 ? " sat" : ""}">${MV_KDOW[dow]}</span>
+        ${list.length ? `<span class="mv-n">${list.length}개</span>` : ""}
+      </div>
+      ${list.length ? `<ul class="mv-acts">${list.map((m) => `<li><span class="mv-dot"></span>${esc(m.text)}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }).join("") : `<div class="mv-none">이 달에는 아직 기록이 없어요</div>`;
 }
+
+$("#mvNewBtn").addEventListener("click", () => {
+  $("#mvNewBtn").classList.add("hidden");
+  $("#mvAddForm").classList.remove("hidden");
+  $("#mvInput").focus();
+});
+$("#mvInput").addEventListener("blur", () => {
+  if ($("#mvInput").value.trim()) return;
+  $("#mvAddForm").classList.add("hidden");
+  $("#mvNewBtn").classList.remove("hidden");
+});
 
 $("#mvAddForm").addEventListener("submit", (e) => {
   e.preventDefault();
