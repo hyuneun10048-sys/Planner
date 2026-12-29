@@ -2804,7 +2804,7 @@ function renderMoves() {
   const last = new Date(end); last.setDate(end.getDate() - 1);
   $("#mvSumTitle").textContent = view === "week" ? "WEEKLY" : "MONTHLY";
   $("#mvRange").textContent = view === "week"
-    ? `${start.getMonth() + 1}.${start.getDate()}–${last.getMonth() + 1}.${last.getDate()}`
+    ? `${start.getMonth() + 1}.${start.getDate()} – ${last.getMonth() + 1}.${last.getDate()}`
     : `${start.getFullYear()}.${start.getMonth() + 1}`;
   const did = days.filter((k) => movesOn(k).length);
   const total = did.reduce((n, k) => n + movesOn(k).length, 0);
@@ -2884,8 +2884,15 @@ $("#mvDayList").addEventListener("click", (e) => {
 document.querySelectorAll(".mv-tab").forEach((b) => b.addEventListener("click", () => {
   ui.moveView = b.dataset.view; mvOffset = 0; saveUi(); renderMoves();
 }));
-$("#mvPrev").onclick = () => { mvOffset--; renderMoves(); };
-$("#mvNext").onclick = () => { mvOffset++; renderMoves(); };
+function slideMoves(dir) {
+  for (const el of [$("#mvDays"), $("#mvCount")]) {
+    if (!el) continue;
+    el.classList.remove("cal-in-l", "cal-in-r", "mv-fade"); void el.offsetWidth;
+    el.classList.add(dir > 0 ? "cal-in-r" : "cal-in-l");
+  }
+}
+$("#mvPrev").onclick = () => { mvOffset--; renderMoves(); slideMoves(-1); };
+$("#mvNext").onclick = () => { mvOffset++; renderMoves(); slideMoves(1); };
 $("#mvDays").addEventListener("click", (e) => {
   const li = e.target.closest(".mv-day");
   if (!li) return;

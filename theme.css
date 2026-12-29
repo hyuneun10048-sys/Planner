@@ -535,3 +535,5 @@ body { overflow-x: hidden; }
 .mv-dh { align-items: center; }
 .mv-num, .mv-dow, .mv-n { line-height: 1; }
 .mv-dow { position: relative; top: 0; }
+.mv-sum { overflow: hidden; }
+.mv-range { min-width: 92px; }
