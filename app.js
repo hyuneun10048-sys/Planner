@@ -1774,9 +1774,20 @@ function handleImportLink() {
     goalsList().push({
       id: String(g.id), title: String(g.title).slice(0, 80), status: g.status || "todo",
       ...(g.due ? { due: g.due } : {}), ...(g.memo ? { memo: String(g.memo).slice(0, 120) } : {}),
-      subs: (g.subs || []).map((x) => ({ id: String(x.id || uid()), text: String(x.text).slice(0, 80), done: !!x.done, ...(x.due ? { due: x.due } : {}) })),
+      ...(g.secId && state.sections.some((y) => y.id === g.secId) ? { secId: g.secId } : {}),
+      subs: (g.subs || []).map((x) => ({ id: String(x.id || uid()), text: String(x.text).slice(0, 80), done: !!x.done, ...(x.due ? { due: x.due } : {}), ...(x.todoId ? { todoId: String(x.todoId) } : {}) })),
       o, u: Date.now(),
     });
+    // 이미 있는 할 일과 연결 (하위 태스크의 todoId → 그 할 일에 goalRef)
+    const ng = goalById(String(g.id));
+    for (const x of ng.subs) {
+      if (!x.todoId) continue;
+      const t = findTodo(x.todoId);
+      if (!t) { delete x.todoId; continue; } // 이 기기에 그 할 일이 없으면 연결만 빼고 하위 태스크는 남김
+      t.goalRef = { g: ng.id, s: x.id };
+      x.done = !!t.done;
+      touch(t);
+    }
     ui.goalOpen[g.id] = true;
     added++;
   }
@@ -2770,6 +2781,9 @@ function renderMoves() {
 
   const { view, start, end, days } = mvPeriod();
   document.querySelectorAll(".mv-tab").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+  const seg = $(".mv-seg");
+  const switched = seg.dataset.view && seg.dataset.view !== view;
+  seg.dataset.view = view;
   const last = new Date(end); last.setDate(end.getDate() - 1);
   $("#mvSumTitle").textContent = view === "week" ? "WEEKLY" : "MONTHLY";
   $("#mvRange").textContent = view === "week"
@@ -2792,6 +2806,10 @@ function renderMoves() {
       ${list.length ? `<ul class="mv-acts">${list.map((m) => `<li><span class="mv-dot"></span>${esc(m.text)}</li>`).join("")}</ul>` : ""}
     </div>`;
   }).join("") : `<div class="mv-none">이 달에는 아직 기록이 없어요</div>`;
+  if (switched) { // WEEK ↔ MONTH 바꿀 때 목록이 부드럽게 나타나게
+    const el = $("#mvDays");
+    el.classList.remove("mv-fade"); void el.offsetWidth; el.classList.add("mv-fade");
+  }
 }
 
 $("#mvNewBtn").addEventListener("click", () => {
@@ -2931,5 +2949,6 @@ $("#setCustomColor").addEventListener("input", (e) => {
   saveUi(); applyTheme(); renderSettings();
 });
 // 열 때: 기본값이 켜져 있으면 완료 목표를 숨긴 채로 시작
-if (settings.hideDoneDefault) { ui.goalsHideDone = true; saveUi(); renderGoals(); }
+// 완료 목표 숨기기는 설정 값을 그대로 따름 (GOALS의 HIDE DONE 버튼은 없앰)
+if (!!ui.goalsHideDone !== !!settings.hideDoneDefault) { ui.goalsHideDone = !!settings.hideDoneDefault; saveUi(); renderGoals(); }
 applyTheme();

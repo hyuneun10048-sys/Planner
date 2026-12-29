@@ -378,3 +378,96 @@ html, body { background: var(--bg); color: var(--ink); }
 .cal-head, .goals-head, .mv-top { min-height: 36px; margin-bottom: 10px; }
 .day-card .day-head { padding-top: 16px; }
 @media (max-width: 420px) { .cal-title, .mv-title, .day-date, .day-total { font-size: 18px !important; } }
+
+/* ---------- 모서리 덜 둥글게 (태그·알약 버튼·원형 버튼은 그대로) ---------- */
+:root { --r: 12px; }
+.topbar { border-radius: 12px 12px 0 0; }
+.tab { border-radius: 9px 9px 0 0; }
+.section, .section.running { border-radius: 10px; }
+.goal { border-radius: 10px; }
+.mv-panel { border-radius: 10px; }
+.mv-day { border-radius: 8px; }
+.mv-chip { border-radius: 6px; }
+.set-row { border-radius: 8px; }
+.theme-sw { border-radius: 8px; }
+.set-custom input[type="color"], .set-custom input[type="color"]::-webkit-color-swatch { border-radius: 6px; }
+.sheet { border-radius: 14px; }
+@media (max-width: 520px) { .sheet { border-radius: 14px 14px 0 0; } }
+.ts-btn { border-radius: 8px; }
+.add-todo input, .field input, .field select, .sheet input[type="text"], .sheet input:not([type]), .sheet textarea, .pk-btn, .pk-pop { border-radius: 6px; }
+.now-bar { border-radius: 10px; }
+@media (max-width: 640px) { .section { border-radius: 8px; } }
+/* HIDE DONE 버튼은 설정으로 옮김 */
+#goalsDoneToggle { display: none !important; }
+/* TODAY 판의 왼쪽·오른쪽 시작선을 다른 탭(제목·블록)과 같게 */
+.day-card .day-head { padding-left: 22px; padding-right: 22px; }
+.day-body { padding-left: 22px; padding-right: 22px; }
+.logs { margin: 0 22px; }
+.now-bar { margin-left: 22px; margin-right: 22px; }
+.day-card .day-head .arrow:first-child { margin-left: 0; width: 24px; text-align: left; }
+@media (max-width: 520px) {
+  .day-card .day-head { padding-left: 16px; padding-right: 16px; }
+  .day-body { padding-left: 16px; padding-right: 16px; }
+  .logs { margin: 0 16px; }
+  .now-bar { margin-left: 16px; margin-right: 16px; }
+}
+/* 헤더·탭 좌우 시작선 = 내용 시작선 */
+.topbar { padding-left: 22px !important; padding-right: 22px !important; }
+@media (max-width: 520px) { .topbar { padding-left: 16px !important; padding-right: 16px !important; } }
+/* 세로 여백 맞춤 */
+.goal-row { padding-top: 9px; padding-bottom: 9px; }
+.mv-panel { padding-top: 12px; padding-bottom: 12px; }
+/* ---------- 여백 통일 ----------
+   탭 → 제목: 폰 20 / PC 24 · 제목 → 첫 블록: 10 · 블록 사이: 8 · 판 아래: 폰 20 / PC 24 */
+.cal-card, .goals-card, .move-card { padding-top: 18px; padding-bottom: 20px; }
+.day-card .day-head { padding-top: 22px; padding-bottom: 0; border-bottom: 0; }
+.day-body { padding-top: 10px; }
+.section { margin-bottom: 8px; }
+.goal { margin-bottom: 8px; }
+.goal:last-child, .mv-panel:last-child { margin-bottom: 0; }
+.mv-panel { margin-bottom: 8px; }
+@media (max-width: 520px) {
+  .cal-card, .goals-card, .move-card { padding-top: 14px; padding-bottom: 16px; }
+  .day-card .day-head { padding-top: 18px; }
+}
+.goals-card { padding-top: 23px; }
+@media (max-width: 520px) { .goals-card { padding-top: 19px; } }
+/* ---------- 블록 안쪽 좌우 여백 통일: PC 12 / 폰 10 (테두리 포함) ---------- */
+.section, .goal, .mv-chip, .set-row { padding-left: 12px; padding-right: 12px; }
+.mv-panel { padding-left: 10.5px; padding-right: 10.5px; }      /* + 테두리 1.5 = 12 */
+.mv-dh, .mv-acts { padding-left: 11px; padding-right: 11px; }   /* + 테두리 1 = 12 */
+@media (max-width: 520px) {
+  .section, .goal, .mv-chip, .set-row { padding-left: 10px; padding-right: 10px; }
+  .mv-panel { padding-left: 8.5px; padding-right: 8.5px; }
+  .mv-dh, .mv-acts { padding-left: 9px; padding-right: 9px; }
+}
+
+/* ---------- WEEK / MONTH 전환: 미끄러지는 배경 + 목록 부드럽게 ---------- */
+.mv-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; isolation: isolate; }
+.mv-seg::before {
+  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+  border-radius: 999px; background: var(--brown);
+  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+}
+.mv-seg[data-view="month"]::before { transform: translateX(100%); }
+.mv-tab, .mv-tab.on { background: transparent !important; transition: color .3s ease; text-align: center; }
+.mv-tab.on { color: #fff; }
+.mv-fade { animation: mvFade .38s cubic-bezier(.4, 0, .2, 1); }
+.mv-fade .mv-day { animation: mvRise .38s cubic-bezier(.4, 0, .2, 1) both; }
+.mv-fade .mv-day:nth-child(2) { animation-delay: .02s; }
+.mv-fade .mv-day:nth-child(3) { animation-delay: .04s; }
+.mv-fade .mv-day:nth-child(4) { animation-delay: .06s; }
+.mv-fade .mv-day:nth-child(5) { animation-delay: .08s; }
+.mv-fade .mv-day:nth-child(n+6) { animation-delay: .1s; }
+@keyframes mvFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mvRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#mvRange, #mvSumTitle, .mv-chip b { transition: opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .mv-seg::before, .mv-fade, .mv-fade .mv-day { transition: none; animation: none; } }
+/* TODAY 탭 = 클로버 달력 + 하루 할 일 · GOALS 탭 = 목표만 */
+.goals-card { border-top: 0 !important; padding-top: 18px; }
+.day-card { border-top: 1px solid var(--line) !important; }
+.cal-card { padding-bottom: 16px; }
+@media (max-width: 520px) { .goals-card { padding-top: 14px; } .cal-card { padding-bottom: 12px; } }
+.cal-card { padding-bottom: 20px; }
+.day-card .day-head { padding-top: 21px; }
+@media (max-width: 520px) { .cal-card { padding-bottom: 16px; } .day-card .day-head { padding-top: 17px; } }
