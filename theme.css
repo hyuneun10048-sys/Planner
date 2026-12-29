@@ -531,3 +531,7 @@ html, body { background: var(--bg); color: var(--ink); }
 .pane-in-l { animation: paneInL .3s cubic-bezier(.4, 0, .2, 1) both; }
 body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) { .pane-in-r, .pane-in-l { animation: none; } }
+/* 날짜 숫자와 요일을 세로 가운데로 */
+.mv-dh { align-items: center; }
+.mv-num, .mv-dow, .mv-n { line-height: 1; }
+.mv-dow { position: relative; top: -1.5px; }
