@@ -387,9 +387,16 @@ const TABS = ["today", "goals", "move"];
 function setTab(t, { scroll = true } = {}) {
   if (t === "cal") t = "goals"; // 예전 CALENDAR 탭은 GOALS 탭으로 합침
   if (!TABS.includes(t)) t = "today";
+  const prev = ui.tab;
   ui.tab = t;
   saveUi();
-  document.querySelectorAll("[data-pane]").forEach((el) => el.classList.toggle("pane-off", el.dataset.pane !== t));
+  const dir = TABS.indexOf(t) - TABS.indexOf(prev);
+  document.querySelectorAll("[data-pane]").forEach((el) => {
+    const on = el.dataset.pane === t;
+    el.classList.toggle("pane-off", !on);
+    el.classList.remove("pane-in-r", "pane-in-l");
+    if (on && prev && prev !== t) { void el.offsetWidth; el.classList.add(dir > 0 ? "pane-in-r" : "pane-in-l"); }
+  });
   document.querySelectorAll("#tabs .tab").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === t);
     b.setAttribute("aria-selected", b.dataset.tab === t);
