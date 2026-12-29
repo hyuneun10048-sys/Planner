@@ -253,3 +253,128 @@ html, body { background: var(--bg); color: var(--ink); }
   .sub .g-due.tag { min-width: 84px; }
   .sub .sub-link:last-child { margin-right: 90px; }
 }
+
+/* ---------- 🌱 Daily Move 세련되게: 글씨·여백 한 단계 작게 ---------- */
+.mv-top { margin-bottom: 12px; }
+.mv-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.mv-seg { padding: 2px; }
+.mv-tab { height: 26px; padding: 0 12px; font-size: 12px; font-weight: 600; }
+.mv-panel { padding: 14px 14px 10px; border-radius: 16px; margin-bottom: 10px; }
+.mv-ph { gap: 8px; margin-bottom: 6px; }
+.mv-ph b { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.mv-ph > span { font-size: 12.5px; }
+.mv-item { min-height: 32px; gap: 9px; }
+.mv-dot { width: 6px; height: 6px; }
+.mv-text, .mv-edit { font-size: 14px; font-weight: 500; }
+.mv-del { width: 24px; height: 24px; font-size: 14px; }
+.mv-new { gap: 8px; padding: 8px 0 2px; font-size: 13px; font-weight: 500; color: var(--sub); }
+.mv-new i { width: 20px; height: 20px; font-size: 12px; }
+.mv-new:hover { color: var(--ink); }
+.mv-add input { height: 36px; font-size: 14px; font-weight: 500; }
+.mv-nav { padding: 1px 2px; }
+.mv-nav .mv-arrow { width: 22px; height: 22px; font-size: 13px; }
+.mv-range { font-size: 12.5px; font-weight: 700; min-width: 72px; }
+.mv-stats { gap: 6px; margin: 2px 0 10px; }
+.mv-chip { padding: 8px 12px; border-radius: 10px; font-size: 12px; gap: 6px; }
+.mv-chip i { width: 6px; height: 6px; }
+.mv-chip b { font-size: 14px; font-weight: 800; }
+.mv-days { gap: 6px; }
+.mv-day { border-radius: 12px; border-width: 1px; }
+.mv-dh { gap: 6px; padding: 9px 12px; }
+.mv-num { font-size: 16px; font-weight: 800; }
+.mv-dow { font-size: 11.5px; font-weight: 600; }
+.mv-n { font-size: 11.5px; font-weight: 500; }
+.mv-day.empty .mv-num { font-size: 14px; }
+.mv-day.empty .mv-dh { padding: 6px 12px; }
+.mv-acts { padding: 6px 12px 10px; gap: 4px; }
+.mv-acts li { font-size: 13px; gap: 8px; color: #4a3b38; }
+.mv-acts .mv-dot { width: 5px; height: 5px; }
+.mv-none { font-size: 12.5px; font-weight: 500; }
+/* ---------- 탭 (헤더 아래에 붙은 탭) ---------- */
+.topbar { flex-wrap: wrap; padding-bottom: 0; border-radius: var(--r) var(--r) 0 0; margin-bottom: 0; }
+.tabs { flex-basis: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 58px; border-radius: 16px 16px 0 0;
+  background: rgba(255, 255, 255, .13); color: rgba(255, 255, 255, .7);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .06em;
+  transition: background .15s, color .15s;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab:hover { background: rgba(255, 255, 255, .22); color: #fff; }
+.tab.on { background: var(--bg); color: var(--brown); }
+[data-pane] { margin-top: 14px; }
+.pane-off { display: none !important; }
+@media (max-width: 520px) {
+  .tabs { gap: 5px; margin-top: 14px; }
+  .tab { height: 54px; font-size: 9.5px; }
+  .topbar { padding-bottom: 0; }
+}
+/* 영어 라벨 */
+.mv-title { text-transform: uppercase; }
+.mv-ph b { letter-spacing: .02em; }
+.mv-tab { letter-spacing: .05em; font-weight: 700; font-size: 11px; }
+.mv-chip { letter-spacing: .05em; font-size: 11px; font-weight: 700; }
+/* 섹션 블록 안 요소 세로 가운데 정렬: 위·아래 여백 같게 */
+.section { padding-top: 7px; padding-bottom: 7px; }
+.sec-head, .section.running .sec-head { padding-top: 0; padding-bottom: 0; }
+.todo-list:empty { padding: 0; }
+.todo-list { padding-top: 0; }
+@media (max-width: 640px) { .section { padding-top: 5px; padding-bottom: 5px; } }
+
+/* ---------- 아이콘 버튼 · 설정 ---------- */
+.box-btn .ico { width: 18px; height: 18px; display: block; }
+.icon-btn, #refreshBtn { width: 40px; padding: 0; justify-content: center; }
+@media (max-width: 520px) { .icon-btn, #refreshBtn { width: 36px; } }
+.todo.done .check, .sub.done .check { background: color-mix(in srgb, var(--pink2) 60%, #fff) !important; border-color: color-mix(in srgb, var(--pink2) 60%, #fff) !important; }
+
+.set-group { margin: 18px 0 6px; }
+.set-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--sub); margin-bottom: 8px; }
+.set-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--soft); border-radius: 14px; cursor: pointer; }
+.set-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.set-row b { font-size: 14px; font-weight: 700; }
+.set-row small { font-size: 12px; color: var(--sub); line-height: 1.4; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--faint); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s; }
+.switch:checked { background: var(--brown); }
+.switch:checked::after { transform: translateX(18px); }
+.theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.theme-sw { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--soft); font-size: 13px; font-weight: 600; border: 1.5px solid transparent; }
+.theme-sw.on { border-color: var(--brown); background: #fff; }
+.ts-dots { display: flex; }
+.ts-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+.ts-dots i + i { margin-left: -5px; }
+.set-custom.on { box-shadow: inset 0 0 0 1.5px var(--brown); background: #fff; }
+.set-custom input[type="color"] { flex: none; width: 40px; height: 40px; border: 0; padding: 0; background: none; border-radius: 10px; cursor: pointer; }
+.set-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.set-custom input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 10px; }
+/* 하루 카드 위쪽 '오늘 일정' 목록은 숨김 (일정은 시간표에만 표시) */
+#events { display: none !important; }
+
+/* ---------- 탭 아래 내용: 둥근 카드 대신 탭과 이어진 각진 흰 판 ---------- */
+.tab.on { background: var(--panel); }
+[data-pane] {
+  margin-top: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: var(--panel);
+}
+.day-card .day-head { border-radius: 0; background: var(--panel); color: var(--ink); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.day-card .day-total { color: var(--ink); }
+.day-card .arrow { color: var(--sub); opacity: 1; }
+.day-card .arrow:hover { color: var(--ink); }
+/* 탭 3개 · GOALS 탭 = 클로버 달력 + 목표 */
+.tabs { grid-template-columns: repeat(3, 1fr); }
+.goals-card { border-top: 1px solid var(--line) !important; }
+[data-pane] { margin-bottom: 0 !important; }
+.app { padding-bottom: 40px; }
+
+/* ---------- 제목 굵기·크기 통일 ----------
+   큰 제목(달 · GOALS · DAILY MOVE · 날짜): 20px / 800 / 대문자
+   작은 제목(TODAY · WEEKLY 등): 13px / 800 / 대문자 */
+.cal-title, .mv-title, .day-date, .day-total {
+  font-size: 20px !important; font-weight: 800 !important; letter-spacing: -0.01em !important; text-transform: uppercase;
+}
+.mv-ph b { font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+.mv-ph > span { font-size: 12px; }
+.cal-head, .goals-head, .mv-top { min-height: 36px; margin-bottom: 10px; }
+.day-card .day-head { padding-top: 16px; }
+@media (max-width: 420px) { .cal-title, .mv-title, .day-date, .day-total { font-size: 18px !important; } }

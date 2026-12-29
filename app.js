@@ -330,7 +330,8 @@ function stopTimer(end = Date.now()) {
 function renderTop() {
   $("#brand").innerHTML = `<span class="logo-b">MY</span><span class="logo-l">PLANNER</span>`;
   $("#winterBtn").innerHTML = `${emo("❄️")} 겨울 색`;
-  $("#refreshBtn").innerHTML = emo("🔄");
+  $("#refreshBtn").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>`;
+  $("#settingsBtn").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>`;
   $("#tsEdit").innerHTML = `${emo("✏️")} 수정`;
   $("#tsDelete").innerHTML = `${emo("🗑️")} 삭제`;
   $("#calToggle").innerHTML = `${emo("📅")}<span class="lbl">${ui.calOpen ? "달력 접기" : "달력"}</span>`;
@@ -381,7 +382,25 @@ $("#calGrid").addEventListener("click", (e) => {
   showDayCard();
 });
 /** 고른 날짜의 하루 카드를 보여줌: 화면 밖이면 스크롤, 바뀐 날짜는 잠깐 깜빡임 */
+/* ---------- 탭: TODAY / CALENDAR / GOALS / MOVE ---------- */
+const TABS = ["today", "goals", "move"];
+function setTab(t, { scroll = true } = {}) {
+  if (t === "cal") t = "goals"; // 예전 CALENDAR 탭은 GOALS 탭으로 합침
+  if (!TABS.includes(t)) t = "today";
+  ui.tab = t;
+  saveUi();
+  document.querySelectorAll("[data-pane]").forEach((el) => el.classList.toggle("pane-off", el.dataset.pane !== t));
+  document.querySelectorAll("#tabs .tab").forEach((b) => {
+    b.classList.toggle("on", b.dataset.tab === t);
+    b.setAttribute("aria-selected", b.dataset.tab === t);
+  });
+  if (scroll) window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("#tabs .tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+setTab(ui.tab || "today", { scroll: false });
+
 function showDayCard() {
+  if (ui.tab !== "today") setTab("today");
   const head = document.querySelector(".day-head");
   if (!head) return;
   const r = head.getBoundingClientRect();
@@ -445,6 +464,7 @@ function renderFab() {
 }
 $("#fab").onclick = () => {
   if (current !== todayKey()) goTo(todayKey());
+  setTab("today");
   document.querySelector(".day-card").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
@@ -1775,7 +1795,7 @@ function handleImportLink() {
   renderGoals();
   renderCalendar();
   if (addedTodos && firstDay) { goTo(firstDay); showDayCard(); }
-  else if (added) { const card = $("#goalsCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (added) { setTab("goals"); const card = $("#goalsCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" }); }
   const msg = [added && `목표 ${added}개`, addedTodos && `할 일 ${addedTodos}개`].filter(Boolean).join(", ");
   setTimeout(() => alert(msg ? `${msg}를 가져왔어요` : "이미 가져온 항목이에요"), 300);
 }
@@ -2740,7 +2760,7 @@ const MV_KDOW = ["일", "월", "화", "수", "목", "금", "토"];
 function renderMoves() {
   if (!window.mvReady || !$("#moveCard")) return; // 파일 끝의 Daily Move 코드가 준비되기 전엔 건너뜀
   const d = fromKey(current);
-  $("#mvDayTitle").textContent = current === todayKey() ? "오늘" : `${d.getDate()}일`;
+  $("#mvDayTitle").textContent = current === todayKey() ? "TODAY" : `${MV_MON[d.getMonth()]} ${d.getDate()}`;
   $("#mvDayLabel").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${MV_KDOW[d.getDay()]}요일`;
   $("#mvDayList").innerHTML = movesOn(current).map((m) => `
     <li class="mv-item" data-id="${m.id}">
@@ -2751,15 +2771,15 @@ function renderMoves() {
   const { view, start, end, days } = mvPeriod();
   document.querySelectorAll(".mv-tab").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
   const last = new Date(end); last.setDate(end.getDate() - 1);
-  $("#mvSumTitle").textContent = view === "week" ? "위클리" : "먼슬리";
+  $("#mvSumTitle").textContent = view === "week" ? "WEEKLY" : "MONTHLY";
   $("#mvRange").textContent = view === "week"
     ? `${start.getMonth() + 1}.${start.getDate()}–${last.getMonth() + 1}.${last.getDate()}`
     : `${start.getFullYear()}.${start.getMonth() + 1}`;
   const did = days.filter((k) => movesOn(k).length);
   const total = did.reduce((n, k) => n + movesOn(k).length, 0);
   $("#mvCount").innerHTML = `
-    <span class="mv-chip"><i class="c1"></i>기록한 날<b>${did.length}</b></span>
-    <span class="mv-chip"><i class="c2"></i>작은 행동<b>${total}</b></span>`;
+    <span class="mv-chip"><i class="c1"></i>DAYS<b>${did.length}</b></span>
+    <span class="mv-chip"><i class="c2"></i>MOVES<b>${total}</b></span>`;
   // 주간: 7일 모두(못한 날은 비워 둠) / 월간: 기록한 날만
   const shown = view === "week" ? days : did;
   $("#mvDays").innerHTML = shown.length ? shown.map((k) => {
@@ -2836,7 +2856,80 @@ $("#mvDays").addEventListener("click", (e) => {
   if (!li) return;
   mvOffset = 0;
   goTo(li.dataset.day);
-  $("#moveCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 window.mvReady = true;
 renderMoves();
+
+
+/* ===========================================================
+   ⚙️ 설정: 완료 목표 숨기기 기본값 · 색상 테마 (이 기기에 저장)
+   =========================================================== */
+const THEMES = [
+  { k: "brown", name: "브라운", main: "#4d332f", point: "#e8a7b8", light: "#f7dfe5" },
+  { k: "charcoal", name: "차콜", main: "#2f3134", point: "#a9b3c1", light: "#e7eaee" },
+  { k: "navy", name: "네이비", main: "#25344f", point: "#9db4e0", light: "#e3eaf7" },
+  { k: "forest", name: "포레스트", main: "#2f4a3c", point: "#9cc5a8", light: "#e1eee4" },
+  { k: "wine", name: "와인", main: "#5a2433", point: "#e39aa9", light: "#f6dde2" },
+  { k: "mocha", name: "모카", main: "#6b5144", point: "#d9b48f", light: "#f4e8da" },
+];
+const settings = (ui.settings ||= {});
+function mix(hex, pct) { // hex 색을 흰색과 섞기 (pct = 원래 색 비율)
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = (c) => Math.round(c * pct + 255 * (1 - pct)).toString(16).padStart(2, "0");
+  return `#${f(r)}${f(g)}${f(b)}`;
+}
+function themeColors() {
+  if (settings.theme === "custom" && /^#[0-9a-f]{6}$/i.test(settings.custom || "")) {
+    return { main: settings.custom, point: mix(settings.custom, .45), light: mix(settings.custom, .14) };
+  }
+  return THEMES.find((t) => t.k === settings.theme) || THEMES[0];
+}
+function applyTheme() {
+  const c = themeColors(), st = document.documentElement.style;
+  st.setProperty("--brown", c.main);
+  st.setProperty("--pink2", c.point);
+  st.setProperty("--pink", c.light);
+}
+function renderSettings() {
+  $("#setHideDone").checked = !!settings.hideDoneDefault;
+  const cur = settings.theme || "brown";
+  $("#themeSwatches").innerHTML = THEMES.map((t) => `
+    <button type="button" class="theme-sw${cur === t.k ? " on" : ""}" data-k="${t.k}">
+      <span class="ts-dots"><i style="background:${t.main}"></i><i style="background:${t.point}"></i></span>${t.name}
+    </button>`).join("");
+  $("#setCustomColor").value = settings.custom || themeColors().main;
+  $(".set-custom").classList.toggle("on", cur === "custom");
+}
+function openSettings() {
+  renderSettings();
+  $("#setSheet").classList.remove("hidden");
+  requestAnimationFrame(() => $("#setSheet").classList.add("show"));
+}
+function closeSettings() {
+  $("#setSheet").classList.remove("show");
+  setTimeout(() => $("#setSheet").classList.add("hidden"), 200);
+}
+$("#settingsBtn").onclick = openSettings;
+$("#setClose").onclick = closeSettings;
+$("#setSheet").addEventListener("click", (e) => { if (e.target.id === "setSheet") closeSettings(); });
+$("#setHideDone").addEventListener("change", (e) => {
+  settings.hideDoneDefault = e.target.checked;
+  ui.goalsHideDone = e.target.checked; // 바로 적용
+  saveUi();
+  renderGoals();
+});
+$("#themeSwatches").addEventListener("click", (e) => {
+  const b = e.target.closest(".theme-sw");
+  if (!b) return;
+  settings.theme = b.dataset.k;
+  saveUi(); applyTheme(); renderSettings();
+});
+$("#setCustomColor").addEventListener("input", (e) => {
+  settings.theme = "custom";
+  settings.custom = e.target.value;
+  saveUi(); applyTheme(); renderSettings();
+});
+// 열 때: 기본값이 켜져 있으면 완료 목표를 숨긴 채로 시작
+if (settings.hideDoneDefault) { ui.goalsHideDone = true; saveUi(); renderGoals(); }
+applyTheme();
