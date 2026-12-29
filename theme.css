@@ -534,4 +534,4 @@ body { overflow-x: hidden; }
 /* 날짜 숫자와 요일을 세로 가운데로 */
 .mv-dh { align-items: center; }
 .mv-num, .mv-dow, .mv-n { line-height: 1; }
-.mv-dow { position: relative; top: -1.5px; }
+.mv-dow { position: relative; top: 0; }
