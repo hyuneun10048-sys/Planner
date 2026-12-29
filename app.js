@@ -2789,7 +2789,7 @@ const MV_HDOW = ["日", "月", "火", "水", "木", "金", "土"];
 function renderMoves() {
   if (!window.mvReady || !$("#moveCard")) return; // 파일 끝의 Daily Move 코드가 준비되기 전엔 건너뜀
   const d = fromKey(current);
-  $("#mvDayLabel").textContent = `${d.getFullYear()}年 ${d.getMonth() + 1}月 ${d.getDate()}日 ${MV_HDOW[d.getDay()]}曜日`;
+  $("#mvDayLabel").textContent = `${d.getFullYear()}年 ${d.getMonth() + 1}月 ${d.getDate()}日 ${MV_KDOW[d.getDay()]}요일`;
   $("#mvDayLabel").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${MV_KDOW[d.getDay()]}요일`;
   $("#mvDayList").innerHTML = movesOn(current).map((m) => `
     <li class="mv-item" data-id="${m.id}">
