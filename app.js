@@ -2299,11 +2299,37 @@ $("#goalList").addEventListener("click", (e) => {
   if (!g) return;
   const sid = btn.closest(".sub")?.dataset.sub;
   switch (btn.dataset.g) {
-    case "toggle":
-      ui.goalOpen[g.id] = !ui.goalOpen[g.id];
-      saveUi();
-      renderGoals();
+    case "toggle": {
+      const opening = !ui.goalOpen[g.id];
+      const finish = () => {
+        ui.goalOpen[g.id] = opening;
+        saveUi();
+        renderGoals();
+        const li = document.querySelector(`.goal[data-id="${g.id}"]`);
+        if (!li) return;
+        const svg = li.querySelector(".g-tg svg");
+        if (svg) svg.animate([{ transform: `rotate(${opening ? 0 : 90}deg)` }, { transform: `rotate(${opening ? 90 : 0}deg)` }], { duration: 220, easing: "cubic-bezier(.4,0,.2,1)" });
+        const body = li.querySelector(".goal-body");
+        if (opening && body) {
+          const h = body.scrollHeight;
+          body.style.overflow = "hidden";
+          body.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = () => { body.style.overflow = ""; };
+        }
+      };
+      // 닫을 때는 먼저 접히는 모습을 보여주고 나서 다시 그림
+      const curBody = !opening && btn.closest(".goal").querySelector(".goal-body");
+      if (curBody) {
+        const svg = btn.querySelector("svg");
+        if (svg) svg.animate([{ transform: "rotate(90deg)" }, { transform: "rotate(0deg)" }], { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+        curBody.style.overflow = "hidden";
+        curBody.animate([{ height: curBody.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => {
+          ui.goalOpen[g.id] = false; saveUi(); renderGoals();
+        };
+        return;
+      }
+      finish();
       return;
+    }
     case "status":
       openStatusMenu(btn, g.id);
       return;
